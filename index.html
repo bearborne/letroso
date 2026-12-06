@@ -185,11 +185,22 @@
   .tip{max-width:680px;margin:0 auto;position:relative;padding:16px 20px 24px;border:1px solid var(--gold);border-bottom:0;border-radius:8px 8px 0 0;
     background:linear-gradient(var(--tip1),var(--tip2));box-shadow:0 -10px 40px rgba(0,0,0,.7),inset 0 0 0 1px #000}
   .tip h3{font-size:24px;margin:0;text-shadow:0 1px 0 #000}
-  .tip .ty{font-size:13px;color:#fff;margin-top:-2px}
-  .tip .quick{font-size:18px;margin:6px 0 4px}
+  .tip .ty{display:flex;justify-content:space-between;font-size:13px;color:var(--ink);margin-top:2px}.tip .ty b{font-weight:600}
+  .tip .wrank{font-size:12px;color:var(--gold-hi);margin-top:1px}
+  .tip .sec{border-top:1px solid var(--gold-dim);margin-top:10px;padding-top:9px}
+  .tip .quick{font-size:20px;font-weight:600;color:#fff}
+  .tip .st{display:grid;grid-template-columns:56px 1fr auto;align-items:baseline;gap:8px;font-size:14px;line-height:1.5}
+  .tip .st .k{font:700 10px Cinzel,serif;letter-spacing:.12em;color:var(--gold);text-transform:uppercase}
+  .tip .st .lem{color:var(--gold-hi);font-weight:600}.tip .st .lmean{color:var(--ink);font-style:italic}
+  .tip .st .tname{color:#8fc7ff;font-weight:500;text-decoration:underline dotted rgba(143,199,255,.5);text-underline-offset:3px;cursor:help}
+  .tip .st .tname.plain{text-decoration:none;cursor:auto}
+  .tip .st .who{color:#a6e39a}.tip .st .who i{color:var(--soft);font-style:normal}
+  .tip .st button{align-self:center}
   .tip .pos{font:700 11px Cinzel,serif;letter-spacing:.12em;color:var(--gold);margin-top:10px}
-  .tip ol{margin:4px 0 0;padding-left:20px;color:#cfd5df;font-size:14px}
+  .tip ol{margin:2px 0 0;padding-left:20px;color:#cfd5df;font-size:14px}
+  .tip .pos:first-child{margin-top:0}
   .tip .flav{font:italic 500 15px 'Cormorant Garamond',serif;color:var(--gold-hi);margin-top:10px}
+  .tip .foot{display:flex;justify-content:flex-end}
   .x{position:absolute;right:10px;top:8px;background:transparent;border:0;box-shadow:none;color:var(--soft);font:22px Inter;padding:2px 8px}
 
   /* tap-to-sync bar */
@@ -211,6 +222,14 @@
   .vrow .en-in{display:none;color:#cfd5df}
   .show-en .vrow .en-in{display:block}
   .vrow select{width:auto;font-size:13px;color:var(--soft)}
+  .ctl{display:flex;flex-wrap:wrap;gap:8px 18px;margin:10px 0 8px}
+  .ctl .grp{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .ctl .k,.vrow .k{font:700 10px Cinzel,serif;letter-spacing:.12em;color:var(--gold);text-transform:uppercase;margin-right:2px}
+  .vrow .vfrom{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-left:9px;font:400 13px Inter,sans-serif;color:var(--soft)}
+  .vrow .vfrom .meta{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .vrow .vfrom b{font-weight:600}.vrow .lem{color:var(--gold-hi)}.vrow .song{color:var(--soft)}
+  .vrow .acts{display:flex;gap:6px;flex:none}
+  button.mini{padding:2px 8px;font-size:12px;line-height:1.4;background:linear-gradient(var(--ghost1),var(--ghost2));border-color:var(--gold-dim)}
   .vfind{display:flex;gap:8px;align-items:center;margin:4px 0 2px}.vfind input{flex:1}
   .vfind .muted{font-size:12px;white-space:nowrap}
   .vrow.found,.lyric.found{animation:found 2.2s ease-out}
@@ -224,7 +243,7 @@
     box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 2px 6px rgba(0,0,0,.5);text-shadow:0 1px 0 #000}
   a.btnlink:hover{filter:brightness(1.15)}
   @keyframes found{0%,35%{background:var(--nowbg);box-shadow:inset 3px 0 0 var(--now)}100%{background:transparent;box-shadow:inset 3px 0 0 transparent}}
-  .vfrom{font:italic 500 14px 'Cormorant Garamond',serif;color:var(--en);margin:0 0 0 10px}
+  .vfrom{margin:0 0 0 10px}
   .grouphead{margin:16px 0 0}
   .addrow{display:grid;grid-template-columns:1fr 1fr auto auto;gap:8px}
   @media (max-width:520px){ .addrow{grid-template-columns:1fr 1fr} .show-en .vrow{grid-template-columns:auto minmax(0,1.25fr) minmax(0,1fr) auto;grid-template-areas:"ic es en del" ". fr fr ty"}
@@ -257,7 +276,7 @@
   .ptag.warn{color:#ffb04a;border-color:#6a4a1a}
   .pair .pen.none{color:var(--soft);font-style:normal;font-family:Inter;font-size:12px}
   .sheet.tall{max-height:86vh}
-  .vbox{margin:10px 0 4px;padding:8px 10px;border:1px solid var(--gold-dim);border-radius:6px;background:rgba(0,0,0,.18)}
+  .vbox{margin:10px 0 0;padding:6px 10px;border:1px solid var(--gold-dim);border-radius:6px;background:rgba(0,0,0,.18)}
   .vline{display:flex;align-items:center;gap:10px;justify-content:space-between}
   .vline+.vbody+.vline{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
   .vsum{font-size:13px;line-height:1.45}.vsum b{color:var(--gold-hi)}.vsum i{color:var(--soft)}
@@ -311,7 +330,7 @@
     padding:8px 16px;box-shadow:0 6px 24px rgba(0,0,0,.6);animation:tin .3s ease;transition:opacity .5s,transform .5s;text-shadow:0 1px 0 #000}
   .toast.xp{color:var(--now);border-color:var(--gold-dim);font-size:13px}
   .toast.big{font-size:20px;padding:14px 26px;text-align:center;box-shadow:0 0 40px rgba(244,213,141,.35),0 6px 24px rgba(0,0,0,.6)}
-  .toast.big small{display:block;font:500 13px Inter;color:var(--soft);letter-spacing:0}
+  .toast small{display:block;margin-top:3px;font:500 13px Inter;color:var(--soft);letter-spacing:0;text-transform:none}
   .toast.out{opacity:0;transform:translateY(-10px)}
   @keyframes tin{from{opacity:0;transform:translateY(-10px) scale(.96)}}
 
@@ -1376,19 +1395,25 @@ document.addEventListener('click', async e=>{
     ...(lemmas.length && lemmas[0].lemma!==word ? {lemma:lemmas.map(l=>l.lemma).join(' / ')} : {})};
   const saved = vocab.has(word);
   $('#sheetBody').innerHTML = `<h3 class="${rcls(rr)}">${ico(type)}${esc(word)}${sayBtn(w.textContent.replace(/^[^\p{L}]+|[^\p{L}]+$/gu,''))}</h3>
-    <div class="ty">${rr?`<span class="${rcls(rr)}">${rr.name}</span> · `:''}${esc(type||'Word')}</div>
-    <div class="rk">${!rr?'Word list didn’t load: open the page through the local server to see how common this word is':rr.rank?`#${rr.rank.toLocaleString('en-US')} most-used Spanish word`:'Not among the 200,000 most-used Spanish words'}</div>
-    <div class="quick">${esc(quick||'—')}</div>
+    <div class="ty"><span>${esc(type||'Word')}</span>${rr?`<b class="${rcls(rr)}">${rr.name}</b>`:''}</div>
+    <div class="wrank">${!rr?'<span title="Open the page through the local server to see how common this word is">Rank unknown</span>':rr.rank?`Rank #${rr.rank.toLocaleString('en-US')} most used`:'Not in the top 200,000'}</div>
+    <div class="sec quick">${esc(quick||'—')}</div>
     ${verbBox(word, lemmas)}
-    ${dict.length ? dict.map(d=>`<div class="pos">${esc(d.pos.toUpperCase())}</div><ol>${d.defs.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`).join('')
-      : '<div class="muted">No dictionary entry for this exact form (it may be a conjugated verb).</div>'}
+    ${(d=>d?`<div class="sec">${d}</div>`:'')(defsHtml(dict, lemmas, type))}
     ${cur?`<div class="flav">“Found in ${esc(songName(cur.title))}.”</div>`:''}
-    <div class="row" style="margin-top:12px;justify-content:space-between">
-      <button class="small ${saved?'ghost':''}" id="addWord" onclick="addPending()">${saved?'✓ In your bag · Show':`Loot to word bag · +${XP_WORD} XP`}</button>
-      <span class="muted" style="font-size:12px">Dictionary: Wiktionary</span>
+    <div class="sec foot">
+      <button class="small ${saved?'ghost':''}" id="addWord" onclick="addPending()">${saved?'✓ In inventory · Show':'Add to inventory'}</button>
     </div>`;
   if(lemmas.length) verbSummary(word, lemmas);
 });
+// Dictionary senses. Drop "…form of <verb>" lines when the verb box already says it, and the heading when it repeats the type
+function defsHtml(dict, lemmas, type){
+  const lem = new Set((lemmas||[]).map(l=>l.lemma));
+  const parts = dict.map(d=>({pos:d.pos, defs:d.defs.filter(x=>!(lem.size && /\bof ([a-záéíóúüñ]+)\b/i.test(x) && lem.has((x.match(/\bof ([a-záéíóúüñ]+)\b/i)||[])[1])))}))
+    .filter(d=>d.defs.length);
+  if(!dict.length) return lem.size ? '' : '<div class="muted">No dictionary entry for this exact form.</div>';
+  return parts.map(d=>`<div class="pos">${esc(d.pos.toUpperCase())}</div><ol>${d.defs.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`).join('');
+}
 /* ---------- hear a word: the device's own Spanish voice ---------- */
 let ES_VOICE = null;
 function pickVoice(){
@@ -1398,16 +1423,28 @@ function pickVoice(){
     || vs.find(v=>/es[-_]ES/i.test(v.lang)) || vs.find(v=>/es[-_](MX|US|419)/i.test(v.lang)) || vs[0] || null;
 }
 if('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice }
+// No Spanish voice on this device: play Google Translate's voice instead
+// (Google only answers when no referrer is sent, so the audio lives in a tiny no-referrer frame)
+let sayAudio = null, sayFrame = null;
+function sayOnline(text, slow){
+  if(sayAudio) sayAudio.pause();
+  if(!sayFrame){
+    sayFrame = document.createElement('iframe'); sayFrame.hidden = true;
+    sayFrame.srcdoc = '<meta name="referrer" content="no-referrer">'; document.body.appendChild(sayFrame);
+    return sayFrame.addEventListener('load', ()=>sayOnline(text, slow), {once:true});
+  }
+  sayAudio = new sayFrame.contentWindow.Audio('https://translate.googleapis.com/translate_tts?ie=UTF-8&tl=es&client=gtx&q='+encodeURIComponent(text));
+  sayAudio.playbackRate = slow ? 0.7 : 1;
+  sayAudio.play().catch(()=>toast('Can\'t play the word<small>No Spanish voice on this device, and the online voice didn\'t load.</small>'));
+}
 function say(text, slow){
-  if(!('speechSynthesis' in window)){ toast('This browser can\'t speak'); return }
-  if(!ES_VOICE) pickVoice();
+  if('speechSynthesis' in window && !ES_VOICE) pickVoice();
+  if(!('speechSynthesis' in window) || (!ES_VOICE && !speechSynthesis.getVoices().some(v=>/^es/i.test(v.lang)))) return sayOnline(text, slow);
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = ES_VOICE ? ES_VOICE.lang : 'es-ES'; if(ES_VOICE) u.voice = ES_VOICE;
   u.rate = slow ? 0.6 : 0.9;
   speechSynthesis.speak(u);
-  if(!ES_VOICE && !speechSynthesis.getVoices().some(v=>/^es/i.test(v.lang)))
-    toast('No Spanish voice found<small>Add one in your phone\'s or computer\'s language / text-to-speech settings.</small>');
 }
 const SPK = '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
 const sayBtn = (t, cls='') => `<button class="say ${cls}" title="Hear it" onclick="event.stopPropagation();say(this.dataset.t, this.dataset.slow==='1');this.dataset.slow=this.dataset.slow==='1'?'0':'1'" data-t="${esc(t)}">${SPK}</button>`;
@@ -1460,6 +1497,9 @@ const TENSE = {
   'imperative|negative':['Negative command','don\'t do it!']
 };
 const PERSONS = ['I (yo)','you (tú)','he, she, you formal (él, ella, usted)','we (nosotros)','you all, in Spain (vosotros)','they, you all (ellos, ellas, ustedes)'];
+const P_SHORT = ['yo (I)','tú (you)','él, ella, usted','nosotros (we)','vosotros (you all)','ellos, ustedes'];
+const IMP_SHORT = ['—','tú (you)','usted','nosotros (let\'s)','vosotros (you all)','ustedes'];
+const pShort = (m,p,tag) => tag==='vos' ? 'vos (you)' : (m==='imperative'?IMP_SHORT:P_SHORT)[p];
 const IMP_PERSONS = ['—','you (tú)','you formal (usted)','let\'s (nosotros)','you all, in Spain (vosotros)','you all (ustedes)'];
 const HABER = [['Present perfect','have …',['he','has','ha','hemos','habéis','han']],
   ['Past perfect','had …',['había','habías','había','habíamos','habíais','habían']],
@@ -1479,8 +1519,8 @@ function findForm(c, word){
   return hits;
 }
 function hitText(h, lemma, c){
-  if(h.special==='gerund') return `gerund (-ing form): “estoy ${esc(c.ger)}” = I am …ing`;
-  if(h.special==='participle') return `past participle: “he ${esc(c.pp[0])}” = I have …; also works like an adjective`;
+  if(h.special==='gerund') return {tense:'-ing form', hint:`estoy ${c.ger} = I am …ing`};
+  if(h.special==='participle') return {tense:'Past participle', hint:`he ${c.pp[0]} = I have …`};
   const tn = TENSE[h.mood+'|'+h.tense];
   return `<b>${tn?tn[0]:esc(h.tense)}</b>${tn&&tn[1]?` <span class="muted">(${tn[1]})</span>`:''} · ${personName(h.mood,h.p,h.tag)}`;
 }
@@ -1490,17 +1530,17 @@ function hitsText(hits, c){
   hits.forEach(h=>{
     if(h.special){ groups.push({t:hitText(h,'',c)}); return }
     const key = h.mood+'|'+h.tense, g = groups.find(x=>x.key===key);
-    if(g) g.p.push(personName(h.mood,h.p,h.tag)); else groups.push({key, h, p:[personName(h.mood,h.p,h.tag)]});
+    if(g) g.p.push(pShort(h.mood,h.p,h.tag)); else groups.push({key, h, p:[pShort(h.mood,h.p,h.tag)]});
   });
   return groups.map(g=>{ if(g.t) return g.t;
     const tn = TENSE[g.key];
-    return `<b>${tn?tn[0]:esc(g.h.tense)}</b>${tn&&tn[1]?` <span class="muted">(${tn[1]})</span>`:''} · ${g.p.join(' <i>or</i> ')}` }).join('<br>');
+    return {tense: tn?tn[0]:g.h.tense, hint: tn&&tn[1]||'', who: g.p.map(esc).join(' <i>or</i> ')} });
 }
 // Wiktionary's wording, when the form isn't in the table (like dímelo = di + me + lo), in plain words
 function descPlain(d){
   const pm = d.match(/(first|second|third)(?:\/\w+)?-person (singular|plural)/i);
   let person = '';
-  if(pm){ const n = {first:0, second:1, third:2}[pm[1].toLowerCase()] + (pm[2].toLowerCase()==='plural'?3:0); person = (/imperative/i.test(d)?IMP_PERSONS:PERSONS)[n] }
+  if(pm){ const n = {first:0, second:1, third:2}[pm[1].toLowerCase()] + (pm[2].toLowerCase()==='plural'?3:0); person = (/imperative/i.test(d)?IMP_SHORT:P_SHORT)[n] }
   const tense = /imperative/i.test(d) ? (/negative/i.test(d)?'Negative command':'Command')
     : /present subjunctive/i.test(d) ? 'Present subjunctive' : /imperfect subjunctive/i.test(d) ? 'Past subjunctive'
     : /future subjunctive/i.test(d) ? 'Future subjunctive' : /present/i.test(d) ? 'Present' : /imperfect/i.test(d) ? 'Imperfect (past)'
@@ -1508,25 +1548,52 @@ function descPlain(d){
     : /gerund/i.test(d) ? 'gerund (-ing form)' : /infinitive/i.test(d) ? 'infinitive (to …)' : /participle/i.test(d) ? 'past participle' : '';
   const extra = (d.match(/combined with (.+)$/i)||[])[1];
   const pron = extra ? ' + '+extra.replace(/(indirect|direct)\s+object\s+|reflexive\s+(pronoun\s+)?/gi,'').split(/\s*(?:,|\band\b)\s*/).filter(Boolean).join(' + ') : '';
-  return tense ? `<b>${tense}</b>${person?' · '+person:''}${pron}` : esc(d.replace(/\s*of [a-záéíóúüñ]+/i,''));
+  return [tense ? {tense, who: esc(person+pron).replace(/^ \+ /,'')} : {tense: d.replace(/\s*of [a-záéíóúüñ]+/i,''), plain:true}];
 }
 // The short line in the word card, filled in once the table has loaded
+// A bare verb form gets translated as a noun ("presentía" → "presentiment").
+// Translate it with its subject instead ("yo presentía" → "I had a premonition").
+const SUBJ = ['yo','tú','él','nosotros','vosotros','ellos'];
+async function verbMeaning(word, hits){
+  const h = hits.find(x=>!x.special && x.mood!=='imperative'); if(!h) return;
+  const phrase = (h.tag==='vos'?'vos':SUBJ[h.p]) + ' ' + word;
+  const t = await gTranslate(phrase).catch(()=>''); if(!t || window._verbWord!==word) return;
+  const q = document.querySelector('#sheetBody .quick'); if(q) q.textContent = t;
+  if(window._pending && window._pending.es===word) window._pending.en = t;
+}
+// Wiktionary's first sense, cut down to a short "to …" meaning.
+// "Senses relating to literal movement. [with de 'from' …] to come (to …)" → "to come"
+function shortGloss(defs){
+  for(const raw of defs||[]){
+    let t = raw, prev;
+    do{ prev = t; t = t.replace(/\s*(\([^()]*\)|\[[^\[\]]*\])/g,'') }while(t!==prev);
+    t = t.replace(/[()\[\]]/g,'');
+    const parts = t.split(/[.;:]\s*/).map(x=>x.trim()).filter(Boolean);
+    const g = parts.find(x=>/^to /i.test(x)) || (parts.length===1 && !/^senses? /i.test(parts[0]) ? parts[0] : '');
+    if(g) return g.split(/,\s*/).slice(0,3).join(', ');
+  }
+  return '';
+}
 async function verbSummary(word, lemmas){
   for(const [k,L] of lemmas.entries()){
     const el = $('#vsum'+k); if(!el) return;
     const c = await conjugation(L.lemma); if(!$('#vsum'+k)) return;
     const hits = c ? findForm(c, word) : [];
-    el.innerHTML = `Verb <b>${esc(L.lemma)}</b>${L.lemma===word ? ' · the infinitive (to …)'
-      : hits.length ? ' · '+hitsText(hits,c) : ' · '+descPlain(L.desc)}`;
+    if(k===0) verbMeaning(word, hits);
+    if(L.lemma!==word) wiktionary(L.lemma).then(d=>{ const m = shortGloss(d[0]&&d[0].defs), e = $('#lmean'+k);
+      if(m && e) e.textContent = ' · '+m }).catch(()=>{});
+    const rows = L.lemma===word ? [{tense:'Infinitive', hint:'the to … form'}] : hits.length ? hitsText(hits,c) : descPlain(L.desc);
+    el.innerHTML = rows.map(x=>`<div class="st"><span class="k">Tense</span><span><span class="tname${x.hint?'':' plain'}"${x.hint?` title="${esc(x.hint)}"`:''}>${esc(x.tense)}</span></span><span></span></div>`
+      + (x.who?`<div class="st"><span class="k">Who</span><span class="who">${x.who}</span><span></span></div>`:'')).join('');
     if(!c) $('#vbtn'+k).hidden = true;
   }
 }
 function verbBox(word, lemmas){
   if(!lemmas || !lemmas.length) return '';
-  return `<div class="vbox">${lemmas.map((L,k)=>`
-    <div class="vline"><div class="vsum" id="vsum${k}">Verb <b>${esc(L.lemma)}</b> · <span class="muted">looking up…</span></div>
-      <button class="ghost small" id="vbtn${k}" onclick="openVerb(${k})">Verb forms ▾</button></div>
-    <div class="vbody" id="vbody${k}" hidden></div>`).join('')}</div>`;
+  return lemmas.map((L,k)=>`<div class="sec">
+    <div class="st"><span class="k">Verb</span><span><span class="lem">${esc(L.lemma)}</span><span class="lmean" id="lmean${k}"></span></span><button class="ghost small" id="vbtn${k}" onclick="openVerb(${k})">Forms ▾</button></div>
+    <div id="vsum${k}"><div class="st"><span class="k">Tense</span><span class="muted">looking up…</span><span></span></div></div>
+    <div class="vbody" id="vbody${k}" hidden></div></div>`).join('');
 }
 function tenseTable(m, t, word, lemma){
   const w = (word||'').toLowerCase(), key = m+'|'+t.name, tn = TENSE[key]||[t.name,''];
@@ -1538,9 +1605,9 @@ function tenseTable(m, t, word, lemma){
 }
 async function openVerb(k){
   const box = $('#vbody'+k), btn = $('#vbtn'+k);
-  if(!box.hidden){ box.hidden = true; btn.textContent = 'Verb forms ▾'; $('#sheet').classList.remove('tall'); return }
+  if(!box.hidden){ box.hidden = true; btn.textContent = 'Forms ▾'; $('#sheet').classList.remove('tall'); return }
   const L = window._lemmas[k], word = window._verbWord;
-  box.hidden = false; btn.textContent = 'Verb forms ▴'; $('#sheet').classList.add('tall');
+  box.hidden = false; btn.textContent = 'Forms ▴'; $('#sheet').classList.add('tall');
   box.innerHTML = '<p class="muted">Loading the verb…</p>';
   const [c, d] = await Promise.all([conjugation(L.lemma), wiktionary(L.lemma)]);
   if(!c){ box.innerHTML = '<p class="muted">No conjugation table for this verb.</p>'; return }
@@ -1565,13 +1632,13 @@ function addPending(){
   const p = window._pending; if(!p) return;
   if(vocab.has(p.es)){ showInBag(p.es); return }
   vocab.add({...p, added:Date.now()});
-  const b = $('#addWord'); b.textContent = '✓ In your bag · Show'; b.classList.add('ghost');
+  const b = $('#addWord'); b.textContent = '✓ In inventory · Show'; b.classList.add('ghost');
   checkProgress();
 }
 function closeSheet(){ $('#sheet').classList.remove('open','tall'); document.querySelectorAll('.w.sel').forEach(x=>x.classList.remove('sel')) }
 
 /* ---------- Word bag ---------- */
-let vShowEn = false, vGroup = '', vFilter = '', vFind = '';   // vGroup: '', 'type' or 'rarity'
+let vShowEn = false, vGroup = '', vFilter = '', vFind = '', addOpen = false;   // vGroup: '', 'type' or 'rarity'
 const vGroups = list => vGroup==='rarity'
   ? TIER_NAMES.map(n=>[n.toUpperCase(), list.filter(v=>(rarity(v.es)||{name:'Unknown'}).name===n), 'r-'+n.toLowerCase()])
   : [...TYPES,''].map(t=>[t?t.toUpperCase()+'S':'NO TYPE YET', list.filter(v=>(v.type||'')===t), '']);
@@ -1588,10 +1655,13 @@ function vocabView(){
       <input class="en-in" data-k="en" value="${esc(v.en||'')}" placeholder="English…">
       <select data-k="type">${opts(v.type)}</select>
       <button class="del" title="Drop from bag" onclick="vocab.remove('${v.id}');checkProgress();vocabView()">✕</button>
-      <div class="vfrom" title="${esc(v.line||'')}">${rr?`<span class="${rcls(rr)}">${rr.name}</span>`:''}${rr&&v.song?' · ':''}${v.song?'from '+esc(songName(v.song)):''}${v.lemma?`${rr||v.song?' · ':''}verb <b>${esc(v.lemma)}</b>`:''}${rr||v.song||v.lemma?' · ':''}<button class="inlyr" onclick="findInSongs('${v.id}')">♪ in lyrics</button> · <button class="inlyr" onclick="say(this.closest('.vrow').querySelector('.es-in').value)">🔊 hear</button></div>
+      <div class="vfrom"><span class="meta">${[rr?`<b class="${rcls(rr)}">${rr.name}</b>`:'',
+          v.lemma?`<span class="lem">${esc(v.lemma)}</span>`:'',
+          v.song?`<span class="song" title="${esc(v.line||'')}">♪ ${esc(songName(v.song))}</span>`:''].filter(Boolean).join(' · ')}</span>
+        <span class="acts"><button class="mini" title="Hear it" onclick="say(this.closest('.vrow').querySelector('.es-in').value)">🔊</button><button class="mini" title="Find it in your songs" onclick="findInSongs('${v.id}')">Lyrics</button></span></div>
     </div>` };
   let body;
-  if(!shown.length) body = `<p class="muted">${list.length?'No words of this type yet.':'Your bag is empty. Tap a word in a song and loot it, or add one below.'}</p>`;
+  if(!shown.length) body = `<p class="muted">${list.length?'No words of this type yet.':'Your bag is empty. Tap a word in a song to add it.'}</p>`;
   else if(vGroup){
     body = vGroups(shown).map(([name,g,cls])=> g.length
       ? `<div class="lbl grouphead ${cls}">${name} · ${g.length}</div>${g.map(row).join('')}` : '').join('');
@@ -1605,26 +1675,29 @@ function vocabView(){
     </div></div>
     <div class="panel">
       <div class="lbl">WORD BAG · ${list.length}</div>
-      <div class="row" style="margin:10px 0 6px">
-        <button class="chip ${vGroup==='rarity'?'on':''}" onclick="vGroup=vGroup==='rarity'?'':'rarity';vocabView()">Group by rarity</button>
-        <button class="chip ${vGroup==='type'?'on':''}" onclick="vGroup=vGroup==='type'?'':'type';vocabView()">Group by type</button>
-        <button class="chip ${!vFilter?'on':''}" onclick="vFilter='';vocabView()">All</button>
-        ${used.map(t=>`<button class="chip ${vFilter===t?'on':''}" onclick="vFilter='${t}';vocabView()">${t}s</button>`).join('')}
+      <div class="ctl">
+        <span class="grp"><span class="k">Group</span>
+          <button class="chip ${vGroup==='rarity'?'on':''}" onclick="vGroup=vGroup==='rarity'?'':'rarity';vocabView()">Rarity</button>
+          <button class="chip ${vGroup==='type'?'on':''}" onclick="vGroup=vGroup==='type'?'':'type';vocabView()">Type</button></span>
+        <span class="grp"><span class="k">Show</span>
+          <button class="chip ${!vFilter?'on':''}" onclick="vFilter='';vocabView()">All</button>
+          ${used.map(t=>`<button class="chip ${vFilter===t?'on':''}" onclick="vFilter='${t}';vocabView()">${t}s</button>`).join('')}</span>
       </div>
-      <div class="vfind"><input id="vfind" placeholder="Find a word (Spanish or English)…" value="${esc(vFind)}" autocomplete="off"
+      <div class="vfind"><input id="vfind" placeholder="Find a word…" value="${esc(vFind)}" autocomplete="off"
         oninput="vFind=this.value;findWord()" onkeydown="if(event.key==='Enter'){event.preventDefault();findWord(true)}"><span class="muted" id="vfindN"></span></div>
       ${KEY()}
       <div id="vlist" class="${vShowEn?'show-en':''}">${body}</div>
     </div>
-    <div class="panel">
-      <div class="lbl" style="margin-bottom:8px">ADD A WORD</div>
+    ${addOpen ? `<div class="panel">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px"><div class="lbl">ADD A WORD</div>
+        <button class="ghost small" onclick="addOpen=false;vocabView()">Close</button></div>
       <form class="addrow" onsubmit="event.preventDefault();addManual()">
         <input id="nEs" placeholder="Spanish" autocomplete="off">
         <input id="nEn" placeholder="English (optional)" autocomplete="off">
-        <select id="nTy">${opts('')}</select>
-        <button>Add</button>
+        <select id="nTy" title="Leave on Auto to look the type up">${opts('').replace('>Type…<','>Type: auto<')}</select>
+        <button id="nAdd">Add</button>
       </form>
-    </div>`;
+    </div>` : `<button class="ghost" style="margin-bottom:18px" onclick="addOpen=true;vocabView();$('#nEs').focus()">+ Add a word</button>`}`;
   document.querySelectorAll('.vrow [data-k]').forEach(el=>el.addEventListener('change',e=>{
     const id = e.target.closest('.vrow').dataset.id, k = e.target.dataset.k, v = e.target.value.trim();
     if(k==='es' && !v){ e.target.value = vocab.all().find(x=>x.id===id).es; return }
@@ -1693,10 +1766,17 @@ function goLine(songId, i, es){
 function showInBag(es){
   closeSheet(); vFind = es; vFilter = ''; vocabView(); findWord(true);
 }
-function addManual(){
+async function addManual(){
   const es = $('#nEs').value.trim(); if(!es) return;
   if(vocab.has(es)){ toast('Already in your bag'); showInBag(es); return }
-  vocab.add({es, en:$('#nEn').value.trim(), type:$('#nTy').value, song:'', line:'', added:Date.now()});
+  let type = $('#nTy').value;
+  if(!type){   // no type picked: look it up in the dictionary
+    const b = $('#nAdd'); b.disabled = true; b.textContent = 'Finding type…';
+    const d = await wiktionary(es).catch(()=>[]);
+    type = toType(d[0] && d[0].pos) || '';
+    b.disabled = false; b.textContent = 'Add';
+  }
+  vocab.add({es, en:$('#nEn').value.trim(), type, song:'', line:'', added:Date.now()});
   checkProgress(); vocabView(); $('#nEs').focus();
 }
 function printVocab(){
