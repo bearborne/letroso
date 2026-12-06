@@ -70,11 +70,18 @@
   .stats b{color:var(--ink);font-size:16px}
 
   /* quest list */
-  .quest{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
-  .quest:last-child{border-bottom:0}
-  .quest:hover .qt{color:#fff}
-  .qt{font:600 19px 'Cormorant Garamond',serif;color:var(--gold-hi)}
-  .quest .bar{grid-column:1/-1;height:6px}
+  .qList{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+  .quest{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px 10px;padding:10px 8px 10px 12px;
+    border:1px solid var(--line);border-radius:6px;background:rgba(255,255,255,.03);cursor:pointer}
+  .quest:hover,.quest:focus-visible{border-color:var(--gold);background:rgba(201,165,90,.08)}
+  .quest .qTxt{min-width:0;display:flex;align-items:baseline;gap:8px}
+  .qt{font:700 16px/1.25 Inter,sans-serif;letter-spacing:-.01em;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:1}
+  .qa{font:500 14px/1.3 Inter,sans-serif;color:#e6dccb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:2}
+  .qa i{font-style:normal;color:var(--soft)}
+  .quest .shChip{font:500 12px/1 Inter,sans-serif;color:#cfc6b8;background:rgba(255,255,255,.06);border-radius:6px;padding:5px 8px;white-space:nowrap}
+  .quest .shChip.qDone{color:#0b0e14;background:var(--gold);font-weight:700}
+  .quest .del{padding:2px 6px}
+  .quest .bar{grid-column:1/-1;height:4px}
   .done-badge{font:700 10px Cinzel,serif;letter-spacing:.1em;color:#0b0e14;background:var(--gold);border-radius:3px;padding:2px 6px}
   .hit{display:block;width:100%;text-align:left;background:transparent;border:0;box-shadow:none;border-radius:6px;padding:9px 10px;
     font:600 18px 'Cormorant Garamond',serif;color:var(--gold-hi);letter-spacing:0;text-shadow:none}
@@ -110,8 +117,8 @@
   .w:hover{background:rgba(201,165,90,.15)}
   .nes{opacity:.6;font-style:italic}
   .lyric.notes .es{opacity:.6;font-style:italic}
-  .nesNote{font-size:12px;margin-top:2px}
-  .nesNote a{color:var(--gold)}
+  .nesNote{font-size:12px;margin-top:2px;display:flex;align-items:baseline;gap:8px}
+  .nesNote a{color:var(--gold);margin-left:auto;white-space:nowrap}
   .syncBtns{display:flex;width:100%;border:1px solid var(--gold-dim);border-radius:5px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.5)}
   .syncBtns button{flex:1;white-space:nowrap;font-size:13px;padding:9px 4px;border:0;border-radius:0;box-shadow:none}
   .syncBtns button+button{border-left:1px solid var(--gold-dim)}
@@ -396,6 +403,7 @@ function loadRanks(){
   }).catch(()=>{ RANK = new Map() });
   return rankP;
 }
+(window.requestIdleCallback||setTimeout)(()=>loadRanks());   // load early so the first word click isn't slow
 function rarity(w){
   if(!RANK) return null;
   const r = RANK.get(w.toLowerCase());
@@ -419,6 +427,23 @@ const KEY = () => `<details class="key"><summary>KEY · WHAT THE COLOURS AND ICO
 </details>`;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// Song names in one style everywhere: title case. Big words get a capital; short articles,
+// prepositions and conjunctions stay lowercase, unless they start or end the title or a part
+// of it (after "(", ":", "-", "¿", "¡"…). "TÚ ET MOI" → "Tú et Moi", "la vida es un carnaval" → "La Vida Es un Carnaval"
+const SMALL_WORDS = new Set(('a an the and but or nor for so yet as at by in of off on per to up via vs '
+  + 'el la los las lo un una unos unas y e o u ni de del al en con sin por para que se mi tu su '
+  + 'le les et ou du des au aux à sur pour par avec dans '
+  + 'da do das dos no na nos nas um uma com em').split(' '));
+const songName = s => {
+  const parts = String(s||'').trim().toLocaleLowerCase('es').split(/([\p{L}\p{N}'’]+)/u);
+  const last = parts.length - 2;                       // index of the last word
+  return parts.map((p,i)=>{
+    if(i%2===0) return p;                              // separators stay as they are
+    const opens = i===1 || /[(\[:\-–—\/"“¿¡.!?]\s*$/.test(parts[i-1]);
+    if(!opens && i!==last && SMALL_WORDS.has(p)) return p;
+    return p.charAt(0).toLocaleUpperCase('es') + p.slice(1);
+  }).join('');
+};
 
 /* ---------- XP, levels, quests ---------- */
 // XP is worked out from what you've done, so deleting things takes it back
@@ -555,19 +580,32 @@ async function translateLines(lines){
   }
   return out;
 }
-async function wiktionary(word){
+// Wiktionary definitions are HTML and sometimes carry <style> blocks; keep only the readable text
+function defText(html){
+  const d = new DOMParser().parseFromString(html, 'text/html');
+  d.querySelectorAll('style,script,link').forEach(x=>x.remove());
+  return d.body.textContent.replace(/\s+/g,' ').trim();
+}
+const WIKI = new Map();   // word → lookup, so clicking the same word again is instant
+function wiktionary(word){
+  if(!WIKI.has(word)) WIKI.set(word, wiktionaryFetch(word).then(r=>{ if(!r.length) WIKI.delete(word); return r }));
+  return WIKI.get(word);
+}
+async function wiktionaryFetch(word){
   try{
-    const r = await fetch('https://en.wiktionary.org/api/rest_v1/page/definition/'+encodeURIComponent(word));
+    const ctl = new AbortController(), timer = setTimeout(()=>ctl.abort(), 6000);
+    const r = await fetch('https://en.wiktionary.org/api/rest_v1/page/definition/'+encodeURIComponent(word), {signal:ctl.signal});
+    clearTimeout(timer);
     if(!r.ok) return [];
     const j = await r.json();
     const out = (j.es||[]).map(e=>({pos:e.partOfSpeech,
-      defs:e.definitions.map(d=>d.definition.replace(/<[^>]+>/g,'').trim()).filter(Boolean).slice(0,4)}));
+      defs:e.definitions.map(d=>defText(d.definition)).filter(Boolean).slice(0,4)}));
     // "first-person singular present indicative of llevar" → the verb is llevar
     const lemmas = [];
     (j.es||[]).forEach(e=>{ if(!/verb/i.test(e.partOfSpeech)) return;
       let any = false;
       e.definitions.forEach(d=>{
-        const t = d.definition.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+        const t = defText(d.definition);
         const m = t.match(/(?:person|infinitive|participle|gerund|imperative|inflection|indicative|subjunctive)[^]*?\bof ([a-záéíóúüñ]+)/i);
         if(m){ any = true; if(!lemmas.some(x=>x.lemma===m[1].toLowerCase())) lemmas.push({lemma:m[1].toLowerCase(), desc:t}) }
       });
@@ -649,15 +687,15 @@ function home(){
         <textarea id="pl" placeholder="Paste the Spanish lyrics here, one line per row"></textarea>
         <div class="row" style="margin-top:10px"><button onclick="pasteSong()">Begin quest</button></div>`}
     </div>
-    ${saved.length ? `<div class="panel"><div class="lbl" style="margin-bottom:4px">QUEST LOG</div>
+    ${saved.length ? `<div class="panel"><div class="lbl">QUEST LOG</div><div class="qList">
       ${saved.map(q=>{ const p = songProg(q), d = songDone(q); return `
-        <div class="quest" onclick="openSong('${q.id}')">
-          <div><div class="qt">${esc(q.title)}</div><div class="muted">${esc(q.artist||'')}</div></div>
-          <div class="row" style="gap:4px">${d?'<span class="done-badge">COMPLETE</span>':`<span class="muted">${p.done}/${p.total}</span>`}
-            <button class="del" title="Abandon quest" onclick="event.stopPropagation();if(confirm('Abandon this quest? Your translations for it will be deleted, but the XP you earned stays.')){store.remove('${q.id}');checkProgress();home()}">✕</button></div>
+        <div class="quest" tabindex="0" onclick="openSong('${q.id}')" onkeydown="if(event.key==='Enter'&&event.target===this)openSong('${q.id}')" title="${esc(songName(q.title))}${q.artist?' · '+esc(q.artist):''}">
+          <div class="qTxt"><span class="qt">${esc(songName(q.title))}</span>${q.artist?`<span class="qa"><i>by</i> ${esc(q.artist)}</span>`:''}</div>
+          ${d?'<span class="shChip qDone">✓ Complete</span>':`<span class="shChip">${p.done}/${p.total} lines</span>`}
+          <button class="del" title="Abandon quest" onclick="event.stopPropagation();if(confirm('Abandon this quest? Your translations for it will be deleted, but the XP you earned stays.')){store.remove('${q.id}');checkProgress();home()}">✕</button>
           <div class="bar ${d?'gold':''}"><i style="width:${p.total?100*p.done/p.total:0}%"></i></div>
         </div>`}).join('')}
-    </div>` : ''}
+    </div></div>` : ''}
     <div class="panel">
       <div class="lbl">SAVE FILE</div>
       <p class="muted" style="margin:8px 0 10px">Keep your word bag and XP in a file, or load them on another device. Loading adds to what's here; it never deletes.</p>
@@ -720,7 +758,7 @@ async function search(){
       <span>Tap the one that matches. They're often the same song posted more than once, so any of them works. “Synced” ones light up each line along with the music.</span></div>`
       + '<div class="songGrid">' + hits.map((h,i)=>
       `<button class="hit songHit" onclick="pickHit(${i})"${h.albumName&&h.albumName!==h.trackName?` title="Album: ${esc(h.albumName)}"`:''}><span class="shTxt">
-        <span class="shTitle">${esc(h.trackName)}</span>
+        <span class="shTitle">${esc(songName(h.trackName))}</span>
         <span class="shArtist"><i>by</i> ${esc(h.artistName)}</span>
         <span class="shMeta">${h.duration?`<span class="shChip">⏱ ${mins(h.duration)}</span>`:''}<span class="shChip">${nLines(h)} lines</span>${h.syncedLyrics?'<span class="shChip sync">♪ Synced</span>':''}</span>
         </span><span class="shGo">Choose ▸</span></button>`).join('') + '</div>'
@@ -781,7 +819,7 @@ function openSong(id){
     </div></div>
     <div class="panel">
       <div class="lbl">QUEST</div>
-      <h2>${esc(cur.title)}</h2>
+      <h2>${esc(songName(cur.title))}</h2>
       <div class="muted">${esc(cur.artist||'')}</div>
       <div class="bar" style="margin-top:10px"><i id="songBar" style="width:${p.total?100*p.done/p.total:0}%"></i></div>
       <div class="barT"><span id="songBarT">${p.done} / ${p.total} lines translated</span><span>+${XP_LINE} XP a line</span></div>
@@ -848,7 +886,7 @@ function lyricHtml(i){
   const gEn = lang && lang!=='en' && cur.lang[plain(l)].en;   // a third language gets Google's English
   if(!needs(cur,i)) return `<div class="lyric notes" data-i="${i}"><div class="es">${esc(l)}</div>
     ${gEn ? `<div class="gEn">${esc(gEn)} <span class="src">Google</span></div>` : ''}
-    <div class="muted nesNote">${gEn ? 'Translated from '+esc(langName(lang)) : 'Not Spanish'+(lang?' ('+esc(langName(lang))+')':'')+', nothing to translate'} ·<a href="#" onclick="event.preventDefault();markEs(${i})">It is Spanish</a></div></div>`;
+    <div class="muted nesNote">${gEn ? 'Translated from '+esc(langName(lang)) : 'Not Spanish'+(lang?' ('+esc(langName(lang))+')':'')+', nothing to translate'}<a href="#" onclick="event.preventDefault();markEs(${i})">It is Spanish</a></div></div>`;
   return `<div class="lyric" data-i="${i}"><div class="es">${words(l)}</div>
     <input class="mine ${cur.mine[i]?'done':''}" data-i="${i}" placeholder="Your translation…" value="${esc(cur.mine[i]||'')}">
     <div class="en" id="en${i}">${enHtml(i)}</div></div>`;
@@ -1343,7 +1381,7 @@ document.addEventListener('click', async e=>{
     ${verbBox(word, lemmas)}
     ${dict.length ? dict.map(d=>`<div class="pos">${esc(d.pos.toUpperCase())}</div><ol>${d.defs.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`).join('')
       : '<div class="muted">No dictionary entry for this exact form (it may be a conjugated verb).</div>'}
-    ${cur?`<div class="flav">“Found in ${esc(cur.title)}.”</div>`:''}
+    ${cur?`<div class="flav">“Found in ${esc(songName(cur.title))}.”</div>`:''}
     <div class="row" style="margin-top:12px;justify-content:space-between">
       <button class="small ${saved?'ghost':''}" id="addWord" onclick="addPending()">${saved?'✓ In your bag · Show':`Loot to word bag · +${XP_WORD} XP`}</button>
       <span class="muted" style="font-size:12px">Dictionary: Wiktionary</span>
@@ -1549,7 +1587,7 @@ function vocabView(){
       <input class="en-in" data-k="en" value="${esc(v.en||'')}" placeholder="English…">
       <select data-k="type">${opts(v.type)}</select>
       <button class="del" title="Drop from bag" onclick="vocab.remove('${v.id}');checkProgress();vocabView()">✕</button>
-      <div class="vfrom" title="${esc(v.line||'')}">${rr?`<span class="${rcls(rr)}">${rr.name}</span>`:''}${rr&&v.song?' · ':''}${v.song?'from '+esc(v.song):''}${v.lemma?`${rr||v.song?' · ':''}verb <b>${esc(v.lemma)}</b>`:''}${rr||v.song||v.lemma?' · ':''}<button class="inlyr" onclick="findInSongs('${v.id}')">♪ in lyrics</button> · <button class="inlyr" onclick="say(this.closest('.vrow').querySelector('.es-in').value)">🔊 hear</button></div>
+      <div class="vfrom" title="${esc(v.line||'')}">${rr?`<span class="${rcls(rr)}">${rr.name}</span>`:''}${rr&&v.song?' · ':''}${v.song?'from '+esc(songName(v.song)):''}${v.lemma?`${rr||v.song?' · ':''}verb <b>${esc(v.lemma)}</b>`:''}${rr||v.song||v.lemma?' · ':''}<button class="inlyr" onclick="findInSongs('${v.id}')">♪ in lyrics</button> · <button class="inlyr" onclick="say(this.closest('.vrow').querySelector('.es-in').value)">🔊 hear</button></div>
     </div>` };
   let body;
   if(!shown.length) body = `<p class="muted">${list.length?'No words of this type yet.':'Your bag is empty. Tap a word in a song and loot it, or add one below.'}</p>`;
@@ -1636,7 +1674,7 @@ function findInSongs(id){
   if(!spots.length){ toast(`“${esc(v.es)}” isn't in any saved song<small>${v.song?'The song it came from was deleted.':'You added it by hand.'}</small>`); return }
   if(spots.length===1) return goLine(spots[0].s.id, spots[0].i, v.es);
   const box = document.createElement('div'); box.className = 'vhits';
-  box.innerHTML = spots.slice(0,12).map(p=>`<button class="hit" data-s="${p.s.id}" data-i="${p.i}">${esc(p.s.lines[p.i])}${p.n>1?` <span class="muted">×${p.n}</span>`:''}<small>${esc(p.s.title)}${p.s.artist?' · '+esc(p.s.artist):''}</small></button>`).join('')
+  box.innerHTML = spots.slice(0,12).map(p=>`<button class="hit" data-s="${p.s.id}" data-i="${p.i}">${esc(p.s.lines[p.i])}${p.n>1?` <span class="muted">×${p.n}</span>`:''}<small>${esc(songName(p.s.title))}${p.s.artist?' · '+esc(p.s.artist):''}</small></button>`).join('')
     + (spots.length>12?`<p class="muted">…and ${spots.length-12} more</p>`:'');
   box.querySelectorAll('button').forEach(b=>b.onclick=()=>goLine(b.dataset.s, +b.dataset.i, v.es));
   row.appendChild(box);
