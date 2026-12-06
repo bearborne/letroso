@@ -1,0 +1,7 @@
+# System junk
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Claude Code local settings
+.claude/settings.local.json

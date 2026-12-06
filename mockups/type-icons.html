@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word type icons</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  body{margin:0;background:#0b0e14;color:#dfe4ec;font:14px Inter,sans-serif;padding:18px}
+  .panel{border:1px solid #5e4d2c;border-radius:6px;background:linear-gradient(#151c28,#0f141d);padding:12px 14px;margin-bottom:16px;max-width:360px}
+  .lbl{font:700 11px Cinzel,serif;letter-spacing:.16em;color:#c9a55a;margin-bottom:8px}
+  .note{color:#8a93a3;font-size:12px;margin:-4px 0 10px}
+  svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .common{--c:#f2f2f2}.uncommon{--c:#5fd16b}.rare{--c:#4aa3ff}.epic{--c:#a87bff}.legendary{--c:#ff9d3b}.mythic{--c:#ff6a3d}
+  .row{display:flex;align-items:center;gap:12px;padding:7px 0;border-bottom:1px solid #232c3c}
+  .row:last-child{border-bottom:0}
+  /* A: inventory slot */
+  .slot{width:40px;height:40px;flex:none;border-radius:6px;display:grid;place-items:center;color:#e9d9b0;
+    background:radial-gradient(#1d2535,#0a0d13);border:1.5px solid var(--c);box-shadow:inset 0 0 10px rgba(0,0,0,.8),0 0 8px color-mix(in srgb,var(--c) 35%,transparent)}
+  .mythic .slot{box-shadow:inset 0 0 10px rgba(0,0,0,.8),0 0 14px rgba(255,110,40,.8)}
+  .name{font:600 20px 'Cormorant Garamond',serif;color:var(--c);line-height:1.1}
+  .mythic .name{text-shadow:0 0 10px rgba(255,110,40,.75)}
+  .sub{font-size:12px;color:#8a93a3}
+  .en{margin-left:auto;color:#cfd5df}
+  /* B: icon inline */
+  .ic{color:var(--c);opacity:.9;display:flex}
+  /* legend */
+  .legend{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 12px}
+  .legend div{display:flex;align-items:center;gap:8px;color:#cfd5df}
+  .legend svg{color:#e9d9b0}
+  .lyr{font:600 21px 'Cormorant Garamond',serif;color:#c9d0db}
+  .lyr .w{border-bottom:2px solid;padding:0 1px}
+</style></head><body>
+
+<svg style="display:none">
+  <symbol id="noun" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6z"/><path d="M12 7v10M8.5 11h7"/></symbol>
+  <symbol id="verb" viewBox="0 0 24 24"><path d="M19 3h2v2L10 16l-2-2z"/><path d="M6 13l5 5M4 20l3.5-3.5"/></symbol>
+  <symbol id="adjective" viewBox="0 0 24 24"><path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18M9 4l3 5 3-5M12 9v11"/></symbol>
+  <symbol id="adverb" viewBox="0 0 24 24"><path d="M20 4C11 4 5 10 5 20"/><path d="M20 4c0 8-6 12-13 12M10 12h5M13 8h4"/></symbol>
+  <symbol id="pronoun" viewBox="0 0 24 24"><path d="M3 6c6-2.5 12-2.5 18 0 0 7-3 12-9 12S3 13 3 6z"/><path d="M7.5 10.5c1-.8 2-.8 3 0M13.5 10.5c1-.8 2-.8 3 0"/></symbol>
+  <symbol id="preposition" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6l2 6-2 6-2-6z"/></symbol>
+  <symbol id="conjunction" viewBox="0 0 24 24"><rect x="2.5" y="8" width="10" height="8" rx="4"/><rect x="11.5" y="8" width="10" height="8" rx="4"/></symbol>
+  <symbol id="determiner" viewBox="0 0 24 24"><circle cx="7.5" cy="15" r="4"/><path d="M10.5 12L20 3M16.5 6.5l2 2M14 9l2 2"/></symbol>
+  <symbol id="interjection" viewBox="0 0 24 24"><path d="M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3"/></symbol>
+  <symbol id="phrase" viewBox="0 0 24 24"><path d="M7 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7"/><path d="M7 4a2 2 0 0 0-2 2v1h4M7 4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-1h4M12 9h4M12 13h4"/></symbol>
+</svg>
+
+<div class="panel">
+  <div class="lbl">A · INVENTORY SLOTS</div>
+  <div class="note">Icon = word type · frame and name colour = rarity</div>
+  <div id="a"></div>
+</div>
+
+<div class="panel">
+  <div class="lbl">B · SMALL ICON BEFORE THE WORD</div>
+  <div class="note">Lighter: no frame, the icon takes the rarity colour</div>
+  <div id="b"></div>
+</div>
+
+<div class="panel">
+  <div class="lbl">IN THE LYRICS (saved words)</div>
+  <div class="note">Words already in your bag get a thin underline in their rarity colour</div>
+  <div class="lyr">Bajo la <span class="w" style="border-color:#5fd16b">luna</span> de plata,<br>
+  <span class="w" style="border-color:#f2f2f2">camino</span> solo hacia el <span class="w" style="border-color:#5fd16b">mar</span></div>
+</div>
+
+<div class="panel">
+  <div class="lbl">THE ELEVEN ICONS</div>
+  <div class="legend" id="legend"></div>
+</div>
+
+<script>
+  const icon = t => `<svg><use href="#${t}"/></svg>`;
+  const items = [
+    ['corazón','heart','noun','common','Noun'],['enseñar','to teach','verb','rare','Verb'],
+    ['bésame','kiss me','verb','epic','Verb'],['lento','slow','adjective','uncommon','Adjective'],
+    ['despacito','slowly','adverb','legendary','Adverb'],['atavíos','attire','noun','mythic','Noun']];
+  document.getElementById('a').innerHTML = items.map(([es,en,t,r,T])=>
+    `<div class="row ${r}"><div class="slot">${icon(t)}</div><div><div class="name">${es}</div><div class="sub">${r[0].toUpperCase()+r.slice(1)} ${T}</div></div><div class="en">${en}</div></div>`).join('');
+  document.getElementById('b').innerHTML = items.map(([es,en,t,r,T])=>
+    `<div class="row ${r}"><span class="ic">${icon(t)}</span><div class="name">${es}</div><div class="en">${en}</div></div>`).join('');
+  const L = [['noun','Noun · shield'],['verb','Verb · sword'],['adjective','Adjective · gem'],['adverb','Adverb · feather'],
+    ['pronoun','Pronoun · mask'],['preposition','Preposition · compass'],['conjunction','Conjunction · chain'],
+    ['determiner','Determiner · key'],['interjection','Interjection · burst'],['phrase','Phrase · scroll']];
+  document.getElementById('legend').innerHTML = L.map(([t,n])=>`<div>${icon(t)}${n}</div>`).join('') + `<div><svg><circle cx="12" cy="12" r="3"/></svg>Other · dot</div>`;
+</script>
+</body></html>

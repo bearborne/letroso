@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Letras — RPG material mockups</title>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,500;0,700;1,500&family=Alegreya+SC:wght@500;700&family=Cinzel:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --noise:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    --blot:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='b'><feTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='4' seed='7'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .22  0 0 0 0 .08  0 0 0 .5 -.12'/></filter><rect width='100%' height='100%' filter='url(%23b)'/></svg>");
+  }
+  *{box-sizing:border-box;margin:0}
+  body{background:#e9e6e1;font:15px/1.4 Alegreya,Georgia,serif;color:#222;padding:24px 16px 60px}
+  .intro{max-width:1150px;margin:0 auto 20px}
+  .intro h1{font:700 22px Cinzel,serif}
+  .intro p{color:#555}
+  .grid{display:flex;flex-wrap:wrap;gap:30px;justify-content:center}
+  .item{width:350px}
+  .label{margin:12px 4px 0}.label b{font:700 16px Cinzel,serif}.label p{color:#555;font-size:14px;margin-top:2px}
+  .phone{width:350px;height:760px;border-radius:34px;overflow:hidden;position:relative;box-shadow:0 20px 50px rgba(0,0,0,.3),0 0 0 8px #111}
+  .top{display:flex;justify-content:space-between;padding:22px 16px 6px}
+  .btn{display:inline-block;font:700 12px 'Alegreya SC',serif;letter-spacing:.06em;padding:8px 14px;border-radius:5px}
+  .panel{position:relative;margin:8px 14px 12px;padding:12px 14px}
+  .lbl{font:700 11px 'Alegreya SC',serif;letter-spacing:.18em}
+  .ribbon{position:relative;display:inline-block;margin:4px 0 2px -24px;padding:6px 30px 6px 24px;font:700 19px Cinzel,serif;
+    clip-path:polygon(0 0,100% 0,calc(100% - 12px) 50%,100% 100%,0 100%)}
+  .by{font-style:italic;font-size:14px}
+  .seal{position:absolute;right:14px;top:12px;width:46px;height:46px;display:grid;place-items:center;font:700 18px Cinzel,serif;color:#f7dfc0;
+    background:radial-gradient(circle at 40% 35%,#c4392b,#7a1610 70%);border-radius:47% 53% 50% 50%/52% 48% 52% 48%;
+    box-shadow:0 2px 3px rgba(0,0,0,.5),inset 0 0 0 4px rgba(0,0,0,.18),inset 0 0 0 5px rgba(255,200,170,.15);text-shadow:0 1px 0 #4a0a05}
+  .xp{position:relative;height:12px;margin-top:10px;border-radius:3px;overflow:hidden}
+  .xp i{position:absolute;inset:0 66% 0 0;background:linear-gradient(#f3d27c,#c08a2a 60%,#9a6a1c)}
+  .xp:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),rgba(0,0,0,.45) calc(10% - 1px) 10%)}
+  .xpt{display:flex;justify-content:space-between;font-size:13px;margin-top:3px}
+  .page{position:relative;margin:0 14px;padding:14px 16px 10px}
+  .ln{font:500 20px/1.3 Alegreya,serif;padding:7px 0}
+  .cap{float:left;font:700 46px/.85 Cinzel,serif;margin:4px 6px 0 0}
+  .mine{font:italic 500 15px Alegreya,serif;margin-top:4px;padding:3px 2px}
+  .en{font:italic 500 15px Alegreya,serif;margin-top:2px}
+  .w{text-decoration:none}
+  .card{position:absolute;left:0;right:0;bottom:0;padding:16px 20px 22px}
+  .nm{display:flex;align-items:center;gap:9px;font:700 24px Cinzel,serif}
+  .sub{font-size:14px;margin-top:1px}
+  .mean{font:500 19px Alegreya,serif;margin:4px 0 10px}
+  svg.ic{width:26px;height:26px;fill:currentColor;fill-opacity:.22;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+
+  /* ========== 1 · LEATHER TOME ========== */
+  .t1{background:var(--noise),radial-gradient(120% 70% at 50% 10%,#5a3423,#2a160d 75%);background-color:#2a160d;color:#f0dfc0}
+  .t1 .btn{color:#f6e3b4;background:linear-gradient(#7a2a1c,#4e150c);border:1.5px solid #c99b4a;box-shadow:inset 0 1px 0 rgba(255,220,170,.25),0 2px 3px rgba(0,0,0,.5)}
+  .t1 .btn.ghost{background:linear-gradient(#4a2a1a,#2e190f)}
+  .t1 .panel{background:var(--noise),linear-gradient(#4a2a1b,#361d11);border:3px solid transparent;border-radius:8px;
+    border-image:linear-gradient(135deg,#f1d283,#8a5f1c 30%,#e3bd66 55%,#7a5016 80%,#e9c56f) 1;box-shadow:0 4px 10px rgba(0,0,0,.6),inset 0 0 20px rgba(0,0,0,.5)}
+  .t1 .panel:before{content:"";position:absolute;inset:5px;border:1.5px dashed rgba(230,190,130,.35);pointer-events:none}
+  .t1 .lbl{color:#d9b46a}
+  .t1 .ribbon{color:#fbe9c8;background:linear-gradient(#9d2a1d,#6b170e);text-shadow:0 1px 0 #3a0a04;box-shadow:0 2px 4px rgba(0,0,0,.5)}
+  .t1 .by{color:#cdb48f}
+  .t1 .xp{background:#1a0d07;border:1.5px solid #b98a3c}
+  .t1 .xpt{color:#cdb48f}
+  .t1 .page{color:#2b1d12;background:var(--noise),var(--blot),radial-gradient(130% 100% at 50% 40%,#f1e2bd,#dcc28c 85%,#c8a465);
+    border-radius:3px;box-shadow:inset 0 0 30px rgba(110,70,20,.45),0 4px 12px rgba(0,0,0,.6)}
+  .t1 .cap{color:#9d2a1d}
+  .t1 .mine{color:#25417a;border-bottom:1.5px solid rgba(60,40,20,.35)}
+  .t1 .en{color:#6e5232}
+  .t1 .now{background:radial-gradient(70% 120% at 30% 50%,rgba(255,190,90,.45),transparent 75%);border-left:3px solid #b3541e;padding-left:8px;margin-left:-11px}
+  .t1 .w{color:#2e7d32;border-bottom:2px solid #2e7d32}
+  .t1 .card{color:#2b1d12;background:var(--noise),var(--blot),linear-gradient(#efe0ba,#d9bd85);border-top:4px solid #b98a3c;box-shadow:0 -10px 30px rgba(0,0,0,.55)}
+  .t1 .card .nm{color:#2e7d32}
+  .t1 .card .sub{color:#6e5232}
+
+  /* ========== 2 · TAVERN WOOD ========== */
+  .t2{color:#f3e2c2;background:
+      radial-gradient(60% 35% at 50% 0%,rgba(255,170,70,.35),transparent 70%),
+      var(--noise),
+      repeating-linear-gradient(90deg,transparent 0 68px,rgba(0,0,0,.55) 68px 70px,rgba(255,220,170,.06) 70px 71px),
+      repeating-linear-gradient(0deg,rgba(0,0,0,.08) 0 3px,transparent 3px 9px),
+      linear-gradient(#6a4327,#3e2414);}
+  .t2 .btn{color:#2a1a0e;background:linear-gradient(#e2b768,#b5843a);border:1.5px solid #3a2612;box-shadow:inset 0 1px 0 rgba(255,240,200,.5),0 2px 3px rgba(0,0,0,.5)}
+  .t2 .btn.ghost{color:#f3e2c2;background:linear-gradient(#5a3a22,#3e2616);border-color:#1e130a}
+  .t2 .panel{background:var(--noise),repeating-linear-gradient(0deg,rgba(0,0,0,.1) 0 2px,transparent 2px 7px),linear-gradient(#7a5032,#5a3920);
+    border:2px solid #23170d;border-radius:4px;box-shadow:0 4px 10px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,220,170,.2)}
+  .t2 .panel:before,.t2 .panel:after{content:"";position:absolute;top:-2px;bottom:-2px;width:16px;background:
+    radial-gradient(circle at 50% 14px,#c9c2b4 0 2.5px,#3a3530 3px,transparent 3.5px),radial-gradient(circle at 50% calc(100% - 14px),#c9c2b4 0 2.5px,#3a3530 3px,transparent 3.5px),
+    linear-gradient(90deg,#2a2622,#55504a 45%,#2a2622);}
+  .t2 .panel:before{left:-2px}.t2 .panel:after{right:-2px}
+  .t2 .lbl{color:#f0c27a;padding-left:12px}
+  .t2 .ribbon{margin-left:-10px;color:#2a1a0e;background:linear-gradient(#efd9ad,#d6b981);box-shadow:0 2px 3px rgba(0,0,0,.4)}
+  .t2 .by{color:#e2c79a;padding-left:12px}
+  .t2 .xp{margin-left:12px;margin-right:12px;background:#22150b;border:1.5px solid #191512}
+  .t2 .xpt{color:#e2c79a;padding:0 12px}
+  .t2 .page{color:#2b1d12;background:var(--noise),var(--blot),linear-gradient(#f4e6c6,#e3cc9a);border-radius:2px;transform:rotate(-.6deg);
+    box-shadow:0 6px 14px rgba(0,0,0,.55)}
+  .t2 .page:before,.t2 .page:after{content:"";position:absolute;top:8px;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#d9d2c4,#4a4540 70%);box-shadow:0 1px 2px rgba(0,0,0,.6)}
+  .t2 .page:before{left:8px}.t2 .page:after{right:8px}
+  .t2 .cap{color:#8a2d14}
+  .t2 .mine{color:#25417a;border-bottom:1.5px dotted rgba(60,40,20,.5)}
+  .t2 .en{color:#6e5232}
+  .t2 .now{background:linear-gradient(90deg,rgba(240,150,50,.35),transparent 80%);border-radius:3px;padding-left:6px;margin-left:-6px}
+  .t2 .w{color:#2e7d32;border-bottom:2px solid #2e7d32}
+  .t2 .card{color:#f3e2c2;background:var(--noise),repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 2px,transparent 2px 8px),linear-gradient(#5e3d24,#3e2615);
+    border-top:6px solid #2e2a26;box-shadow:0 -10px 30px rgba(0,0,0,.6),inset 0 2px 0 #5a554e}
+  .t2 .card .nm{color:#7fdc85}
+  .t2 .card .sub{color:#d9bd8e}
+
+  /* ========== 3 · STONE & TORCH ========== */
+  .t3{color:#e7e1d4;background:
+      radial-gradient(40% 25% at 0% 8%,rgba(255,140,40,.32),transparent 70%),radial-gradient(40% 25% at 100% 8%,rgba(255,140,40,.32),transparent 70%),
+      var(--noise),
+      repeating-linear-gradient(0deg,rgba(0,0,0,.5) 0 2px,transparent 2px 52px),
+      linear-gradient(#4a4744,#2e2c2a);}
+  .t3 .btn{color:#f1dcae;background:var(--noise),linear-gradient(#6b6560,#45413d);border:1.5px solid #a77a3e;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -2px 0 rgba(0,0,0,.35),0 2px 3px rgba(0,0,0,.6)}
+  .t3 .btn.ghost{background:var(--noise),linear-gradient(#4f4a46,#363330)}
+  .t3 .panel{background:var(--noise),linear-gradient(#57524e,#403c39);border-radius:3px;border:2px solid #a77a3e;
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.6),inset 0 -1px 0 rgba(255,255,255,.08),0 4px 10px rgba(0,0,0,.55)}
+  .t3 .lbl{color:#d9a75a}
+  .t3 .ribbon{color:#f1dcae;background:linear-gradient(#5d3a1a,#3e2410);box-shadow:inset 0 0 0 1px #a77a3e}
+  .t3 .by{color:#bfb6a5}
+  .t3 .xp{background:#1d1b19;border:1.5px solid #a77a3e;box-shadow:inset 0 2px 3px rgba(0,0,0,.7)}
+  .t3 .xp i{background:linear-gradient(#ffd27a,#e07a1e 60%,#9a3d0c)}
+  .t3 .xpt{color:#bfb6a5}
+  .t3 .page{background:var(--noise),linear-gradient(#3d3a37,#2d2b29);border-radius:3px;box-shadow:inset 0 3px 10px rgba(0,0,0,.7),inset 0 -1px 0 rgba(255,255,255,.07)}
+  .t3 .ln{color:#d6cfc1;text-shadow:0 -1px 0 rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.08)}
+  .t3 .cap{color:#e0a14a}
+  .t3 .mine{color:#9fc4ff;border-bottom:1.5px solid rgba(255,255,255,.18)}
+  .t3 .en{color:#b9a988}
+  .t3 .now{color:#ffe3b0;text-shadow:0 0 12px rgba(255,150,50,.7);border-left:3px solid #e07a1e;padding-left:8px;margin-left:-11px}
+  .t3 .w{color:#6fdc78;border-bottom:2px solid #6fdc78}
+  .t3 .card{background:var(--noise),linear-gradient(#55504b,#3a3633);border-top:3px solid #a77a3e;box-shadow:0 -10px 30px rgba(0,0,0,.7)}
+  .t3 .card .nm{color:#6fdc78}
+  .t3 .card .sub{color:#bfb6a5}
+</style></head><body>
+
+<svg style="display:none"><symbol id="chest" viewBox="0 0 24 24"><path d="M3 11V8.5A4.5 4.5 0 0 1 7.5 4h9A4.5 4.5 0 0 1 21 8.5V11z"/><rect x="3" y="11" width="18" height="9" rx="1"/><path d="M3 14h18" fill="none"/><rect x="10.5" y="12" width="3" height="4" rx=".6"/></symbol></svg>
+
+<div class="intro">
+  <h1>Letras — three RPG material looks</h1>
+  <p>Same screen in each: a song quest with a word card open. Every texture is drawn in code.</p>
+</div>
+<div class="grid" id="grid"></div>
+
+<template id="screen">
+  <div class="top"><span class="btn ghost">←</span><span class="btn">Reveal translation</span></div>
+  <div class="panel">
+    <div class="seal">4</div>
+    <div class="lbl">Quest</div>
+    <div class="ribbon">Luna de Plata</div>
+    <div class="by">a sample song</div>
+    <div class="xp"><i></i></div>
+    <div class="xpt"><span>12 / 36 lines translated</span><span>+10 XP a line</span></div>
+  </div>
+  <div class="page">
+    <div class="ln"><span class="cap">B</span>ajo la <span class="w">luna</span> de plata<div class="mine">Under the silver moon</div></div>
+    <div class="ln now">camino solo hacia el mar<div class="en">I walk alone toward the sea</div></div>
+    <div class="ln">y tu voz en la distancia</div>
+  </div>
+  <div class="card">
+    <div class="nm"><svg class="ic"><use href="#chest"/></svg>luna</div>
+    <div class="sub">Uncommon · Noun · #1,042 most-used word</div>
+    <div class="mean">moon</div>
+    <span class="btn">Loot to word bag · +5 XP</span>
+  </div>
+</template>
+
+<script>
+  const looks = [
+    ['t1','1 · Leather tome','Dark tooled leather with stitched edges and brass frames. You read on aged parchment pages, like a quest journal. Wax-seal level, red ribbon title.'],
+    ['t2','2 · Tavern wood','Wooden planks, iron bands with rivets, and the lyrics on a paper note nailed to the board. Candlelight from above. The cosiest.'],
+    ['t3','3 · Stone & torch','Carved grey stone with bronze trim, letters that look chiselled, and torches glowing in the corners. The darkest, most dungeon-like.']
+  ];
+  const tpl = document.getElementById('screen').innerHTML;
+  const only = +location.hash.slice(1);
+  if(only) document.querySelector('.intro').remove();
+  document.getElementById('grid').innerHTML = looks.filter((_,i)=>!only||i===only-1).map(([c,n,d])=>
+    `<div class="item"><div class="phone ${c}">${tpl}</div><div class="label"><b>${n}</b><p>${d}</p></div></div>`).join('');
+  if(only) document.body.style.padding = '20px 0';
+</script>
+</body></html>

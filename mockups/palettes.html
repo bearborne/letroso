@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Letras — colour palettes</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0}
+  body{background:#e9e6e1;font:13px Inter,sans-serif;padding:14px;width:380px}
+  .card{background:var(--bg);border-radius:10px;padding:12px 12px 10px;margin-bottom:12px;color:var(--ink)}
+  .name{font:700 13px Cinzel,serif;letter-spacing:.06em;color:var(--title);margin-bottom:8px;display:flex;justify-content:space-between}
+  .name small{font:400 11px Inter;color:var(--soft);letter-spacing:0}
+  .panel{position:relative;background:var(--panel);border:1px solid var(--frame);border-radius:6px;padding:10px 12px}
+  .panel:before,.panel:after{content:"";position:absolute;top:-5px;width:8px;height:8px;background:var(--bg);border:1.5px solid var(--frame);transform:rotate(45deg)}
+  .panel:before{left:-5px}.panel:after{right:-5px}
+  .lbl{font:700 9px Cinzel,serif;letter-spacing:.16em;color:var(--frame)}
+  h2{font:700 17px Cinzel,serif;color:var(--title)}
+  .bar{height:7px;border-radius:4px;background:#000;margin:6px 0 8px;overflow:hidden;border:1px solid rgba(255,255,255,.08)}
+  .bar i{display:block;height:100%;width:45%;background:var(--xp);box-shadow:0 0 8px var(--xpg)}
+  .ln{font:600 17px 'Cormorant Garamond',serif;color:var(--ink);padding:3px 0 3px 7px;border-left:2px solid transparent}
+  .ln.now{border-left-color:var(--now);background:linear-gradient(90deg,var(--nowbg),transparent 75%);color:#fff}
+  .row{display:flex;gap:8px;align-items:center;margin-top:8px}
+  .btn{font:700 10px Cinzel,serif;letter-spacing:.05em;color:var(--title);background:var(--btn);border:1px solid var(--frame);border-radius:4px;padding:5px 9px}
+  .words{margin-left:auto;font:600 15px 'Cormorant Garamond',serif;display:flex;gap:7px}
+  .u{color:#5fd16b}.r{color:#4aa3ff}.e{color:#a87bff}.l{color:#ff9d3b}
+</style></head><body>
+<div id="out"></div>
+<script>
+  const P = [
+    ['1 · Midnight Gold','current',{bg:'#0b0e14',panel:'#151c28',frame:'#c9a55a',title:'#f4d58d',ink:'#c9d0db',soft:'#8a93a3',btn:'linear-gradient(#8a2a1f,#4d120c)',xp:'linear-gradient(90deg,#6b3fb8,#a87bff)',xpg:'#a87bff',now:'#a87bff',nowbg:'rgba(168,123,255,.18)'}],
+    ['2 · Ember Forge','warm',{bg:'#140d09',panel:'#22160f',frame:'#c27a3a',title:'#ffcf8a',ink:'#e2cdb4',soft:'#a08670',btn:'linear-gradient(#8a2414,#4d0f07)',xp:'linear-gradient(90deg,#b8501a,#ffb04a)',xpg:'#ff9a3a',now:'#ff9a3a',nowbg:'rgba(255,150,60,.2)'}],
+    ['3 · Royal Arcane','violet & silver',{bg:'#0f0b1a',panel:'#1a1430',frame:'#b8bfd0',title:'#e6dcff',ink:'#cfc8e6',soft:'#8f88aa',btn:'linear-gradient(#34449e,#1c2560)',xp:'linear-gradient(90deg,#5a2fb8,#b48cff)',xpg:'#a07bff',now:'#c9b2ff',nowbg:'rgba(180,140,255,.2)'}],
+    ['4 · Elven Grove','forest & bronze',{bg:'#0a120e',panel:'#13201a',frame:'#b99a52',title:'#ece3b6',ink:'#cfd8cc',soft:'#86988c',btn:'linear-gradient(#2a6a44,#163a25)',xp:'linear-gradient(90deg,#9a7a2a,#ecd27a)',xpg:'#e0c060',now:'#ecd27a',nowbg:'rgba(236,210,122,.16)'}],
+    ['5 · Frost Citadel','ice & steel',{bg:'#0a1118',panel:'#13202b',frame:'#8fb3c9',title:'#e2f3ff',ink:'#c9d8e4',soft:'#7f95a6',btn:'linear-gradient(#2b5a78,#163246)',xp:'linear-gradient(90deg,#3a7fb0,#a8e2ff)',xpg:'#8fd6ff',now:'#a8e2ff',nowbg:'rgba(150,210,255,.16)'}],
+    ['6 · Blood & Iron','dark & grim',{bg:'#0f0c0c',panel:'#1c1616',frame:'#8a8580',title:'#f0e2c8',ink:'#d8cfc6',soft:'#9a8f88',btn:'linear-gradient(#9a1d14,#560c07)',xp:'linear-gradient(90deg,#8f1a12,#ff5a48)',xpg:'#ff4a3a',now:'#e0443a',nowbg:'rgba(224,68,58,.18)'}]
+  ];
+  document.getElementById('out').innerHTML = P.map(([n,d,c])=>`
+    <div class="card" style="${Object.entries(c).map(([k,v])=>`--${k}:${v}`).join(';')}">
+      <div class="name">${n}<small>${d}</small></div>
+      <div class="panel">
+        <div class="lbl">QUEST</div><h2>Luna de plata</h2>
+        <div class="bar"><i></i></div>
+        <div class="ln">Bajo la luna de plata</div>
+        <div class="ln now">camino solo hacia el mar</div>
+        <div class="row"><span class="btn">Reveal</span><span class="words"><span class="u">luna</span><span class="r">olvido</span><span class="e">bésame</span><span class="l">susurro</span></span></div>
+      </div>
+    </div>`).join('');
+</script>
+</body></html>

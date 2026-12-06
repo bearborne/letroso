@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Letras</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* theme colours (Ember Forge by default; the Theme button swaps them) */
+    --bg:#140d09; --glow1:#3a1d0c; --glow2:#2a1408; --panel1:#22160f; --panel2:#180f0a;
+    --gold:#c27a3a; --gold-hi:#ffcf8a; --gold-dim:#5a3a1e; --ink:#efe2d2; --soft:#a08670; --line:#33241a;
+    --es:#e2cdb4; --en:#c9a57a; --btn1:#4a3020; --btn2:#2a1a10; --ghost1:#2e1f15; --ghost2:#1e140d;
+    --input:#0d0805; --input-b:#3e2a1c; --xp1:#b8501a; --xp2:#ffb04a; --xpglow:#ff9a3a;
+    --now:#ff9a3a; --nowbg:rgba(255,150,60,.14); --nowglow:rgba(255,150,60,.6); --tip1:#1e140d; --tip2:#100a06;
+    /* rarity colours stay the same in every theme */
+    --poor:#9d9d9d; --unc:#5fd16b; --rare:#4aa3ff; --epic:#a87bff; --leg:#ff9d3b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;min-height:100vh;
+    background:radial-gradient(90% 50% at 50% -10%,var(--glow1) 0%,transparent 60%),
+               radial-gradient(60% 40% at 100% 100%,var(--glow2) 0%,transparent 70%),var(--bg);background-attachment:fixed}
+  .wrap{max-width:680px;margin:0 auto;padding:20px 14px 140px}
+  h1,h2,h3,.cz{font-family:Cinzel,serif;color:var(--gold-hi);letter-spacing:.03em;text-shadow:0 1px 0 #000,0 0 18px rgba(244,213,141,.15)}
+  h1{font-size:30px;margin:0}
+  h2{font-size:22px;margin:0}
+  .lbl{font:700 11px Cinzel,serif;letter-spacing:.16em;color:var(--gold)}
+  .muted{color:var(--soft);font-size:14px}
+
+  /* gold-framed panels */
+  .panel{position:relative;border:1px solid var(--gold-dim);border-radius:6px;padding:14px 16px;margin:0 0 18px;
+    background:linear-gradient(var(--panel1),var(--panel2));
+    box-shadow:inset 0 0 0 1px #000,inset 0 0 26px rgba(201,165,90,.06),0 8px 24px rgba(0,0,0,.45)}
+  .panel:before,.panel:after{content:"";position:absolute;top:-5px;width:8px;height:8px;background:var(--bg);
+    border:1.5px solid var(--gold);transform:rotate(45deg)}
+  .panel:before{left:-5px}.panel:after{right:-5px}
+
+  input,textarea,select{font:inherit;color:inherit;background:var(--input);border:1px solid var(--input-b);border-radius:6px;padding:11px 13px;outline:none;width:100%}
+  input:focus,textarea:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 2px rgba(201,165,90,.15)}
+  textarea{min-height:160px;resize:vertical}
+  input::placeholder,textarea::placeholder{color:#566072}
+
+  button{font:700 15px/1.15 Cinzel,serif;letter-spacing:.04em;cursor:pointer;color:var(--gold-hi);
+    border:1px solid var(--gold);border-radius:5px;padding:8px 13px;
+    background:linear-gradient(var(--btn1),var(--btn2));box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 2px 6px rgba(0,0,0,.5);text-shadow:0 1px 0 #000}
+  button:hover{filter:brightness(1.15)}
+  button.ghost{background:linear-gradient(var(--ghost1),var(--ghost2));border-color:var(--gold-dim)}
+  button:disabled{opacity:.5;cursor:default;filter:none}
+  button.small{padding:6px 10px;font-size:14px}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .row input{flex:1;min-width:0}
+  .chip{padding:5px 10px;font-size:13px}
+  .chip:not(.on){background:transparent;border-color:var(--line);color:var(--soft)}
+  .del{background:transparent;border:0;box-shadow:none;color:var(--soft);opacity:.7;padding:4px 8px;font:16px Inter}
+  .del:hover{color:#e5484d}
+
+  /* bars */
+  .bar{height:9px;background:#05070a;border:1px solid var(--gold-dim);border-radius:5px;overflow:hidden}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--xp1),var(--xp2));box-shadow:0 0 10px var(--xpglow);transition:width .4s}
+  .bar.gold i{background:linear-gradient(90deg,var(--gold),var(--gold-hi));box-shadow:0 0 10px var(--gold)}
+  .barT{display:flex;justify-content:space-between;font-size:12px;color:var(--soft);margin-top:4px}
+
+  /* character panel */
+  .hero{display:flex;gap:14px;align-items:center}
+  .lvl{flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;
+    font:700 22px Cinzel,serif;color:var(--gold-hi);border:2px solid var(--gold);
+    background:radial-gradient(var(--glow1),var(--bg));box-shadow:0 0 18px rgba(201,165,90,.35),inset 0 0 12px #000}
+  .stats{display:flex;gap:18px;margin-top:10px;font-size:13px;color:var(--soft)}
+  .stats b{color:var(--ink);font-size:16px}
+
+  /* quest list */
+  .quest{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+  .quest:last-child{border-bottom:0}
+  .quest:hover .qt{color:#fff}
+  .qt{font:600 19px 'Cormorant Garamond',serif;color:var(--gold-hi)}
+  .quest .bar{grid-column:1/-1;height:6px}
+  .done-badge{font:700 10px Cinzel,serif;letter-spacing:.1em;color:#0b0e14;background:var(--gold);border-radius:3px;padding:2px 6px}
+  .hit{display:block;width:100%;text-align:left;background:transparent;border:0;box-shadow:none;border-radius:6px;padding:9px 10px;
+    font:600 18px 'Cormorant Garamond',serif;color:var(--gold-hi);letter-spacing:0;text-shadow:none}
+  .hit:hover{background:rgba(201,165,90,.08)}
+  .hit small{display:block;font:400 13px Inter;color:var(--soft)}
+  .pickHead{margin:16px 0 10px}
+  .pickHead b{display:block;font:700 14px Cinzel,serif;letter-spacing:.12em;color:var(--gold);margin-bottom:4px}
+  .pickHead span{font-size:15px;line-height:1.5;color:#cfc6b8}
+  .songGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:12px}
+  .hit.songHit{display:flex;flex-direction:column;align-items:stretch;gap:12px;margin:0;padding:14px;height:100%;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+  .songHit .shGo{align-self:flex-start;margin-top:auto}
+  .hit.songHit:hover,.hit.songHit:focus-visible{border-color:var(--gold);background:rgba(201,165,90,.08)}
+  .songHit .shTxt{flex:1;min-width:0;font:700 20px/1.25 Inter,sans-serif;letter-spacing:-.01em}
+  .songHit .shTxt small{margin-top:5px;font-size:15px;line-height:1.35}
+  .songHit .shTxt small:nth-of-type(1){color:#e6dccb}
+  .songHit .shGo{flex:none;font:600 15px Inter,sans-serif;color:#0b0e14;background:var(--gold);border-radius:999px;padding:8px 16px}
+  .songHit:hover .shGo{background:var(--gold-hi)}
+
+  /* song view */
+  .top{position:sticky;top:0;z-index:5;padding:10px 0;margin-bottom:12px;
+    background:linear-gradient(var(--bg) 80%,transparent)}
+  .lyric{padding:9px 0 9px 10px;margin-left:-12px;border-left:2px solid transparent;border-bottom:1px solid var(--line);transition:border-color .2s,background .2s}
+  .lyric:last-child{border-bottom:0}
+  .es{font:500 19px/1.45 Inter,sans-serif;color:var(--es)}
+  .lyric.now{border-left-color:var(--now);background:linear-gradient(90deg,var(--nowbg),transparent 70%)}
+  .lyric.now .es{color:#fff;text-shadow:0 0 14px var(--nowglow)}
+  .lyric.next .es{color:var(--gold-hi)}
+  .w{cursor:pointer;border-radius:3px;padding:0 1px}
+  .w:hover{background:rgba(201,165,90,.15)}
+  .w.sel{background:var(--gold);color:#0b0e14;text-shadow:none}
+  .mine{margin-top:6px;font-size:14px;padding:7px 11px}
+  .mine.done{color:var(--unc);border-color:#1f4a28;background:#08130b}
+  .en{margin-top:5px;color:var(--en);font:400 15px/1.45 Inter,sans-serif;display:none}
+  .show-en .en{display:block}
+  .en::before{content:"→ ";color:var(--gold)}
+  .gap{height:16px;border-bottom:1px solid var(--line)}
+  .yt{position:relative;aspect-ratio:16/9;border-radius:4px;overflow:hidden;margin-bottom:10px;background:#000;border:1px solid var(--gold-dim)}
+  .yt:not(.show){position:absolute;width:2px;height:2px;opacity:.01;pointer-events:none;border:0;margin:0}
+  .pbar{display:flex;align-items:center;gap:8px;margin-bottom:10px;padding:6px 8px;border:1px solid var(--gold-dim);border-radius:6px;background:linear-gradient(var(--ghost1),var(--ghost2))}
+  .pb{display:grid;place-items:center;width:36px;height:36px;padding:0;flex:none;border-radius:50%}
+  .pb svg{width:18px;height:18px;fill:currentColor}
+  #pbSeek{flex:1;min-width:0;padding:0;border:0;background:transparent;accent-color:var(--xp2);height:24px}
+  .pbt{font:500 12px Inter,sans-serif;color:var(--soft);white-space:nowrap;min-width:70px;text-align:right}
+  .yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  a.small{font-size:13px;color:var(--rare)}
+
+  /* rarity colours (how common a word is in everyday Spanish) */
+  .r-common{color:#f2f2f2!important}.r-uncommon{color:var(--unc)!important}.r-rare{color:var(--rare)!important}
+  .r-epic{color:var(--epic)!important}.r-legendary{color:var(--leg)!important}.r-unknown{color:var(--poor)!important}
+  .r-mythic{color:#ff6a3d!important;text-shadow:0 0 10px rgba(255,110,40,.75),0 0 2px #ffd36b!important}
+  .rk{font-size:12px;color:var(--soft)}
+
+  /* item tooltip (word sheet) */
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:10;transform:translateY(110%);transition:transform .22s ease;max-height:58vh;overflow:auto}
+  .sheet.open{transform:none}
+  .tip{max-width:680px;margin:0 auto;position:relative;padding:16px 20px 24px;border:1px solid var(--gold);border-bottom:0;border-radius:8px 8px 0 0;
+    background:linear-gradient(var(--tip1),var(--tip2));box-shadow:0 -10px 40px rgba(0,0,0,.7),inset 0 0 0 1px #000}
+  .tip h3{font-size:24px;margin:0;text-shadow:0 1px 0 #000}
+  .tip .ty{font-size:13px;color:#fff;margin-top:-2px}
+  .tip .quick{font-size:18px;margin:6px 0 4px}
+  .tip .pos{font:700 11px Cinzel,serif;letter-spacing:.12em;color:var(--gold);margin-top:10px}
+  .tip ol{margin:4px 0 0;padding-left:20px;color:#cfd5df;font-size:14px}
+  .tip .flav{font:italic 500 15px 'Cormorant Garamond',serif;color:var(--gold-hi);margin-top:10px}
+  .x{position:absolute;right:10px;top:8px;background:transparent;border:0;box-shadow:none;color:var(--soft);font:22px Inter;padding:2px 8px}
+
+  /* tap-to-sync bar */
+  .tapbar{position:fixed;left:0;right:0;bottom:0;z-index:9}
+  .tapbar .tip{padding-top:14px}
+  #tapLine{font:600 20px 'Cormorant Garamond',serif;color:var(--gold-hi);margin:4px 0 12px;min-height:27px}
+  #tapBtn{flex:1;padding:16px;font-size:16px}
+
+  /* word bag */
+  .vrow{display:grid;grid-template-columns:auto 1fr auto auto;grid-template-areas:"ic es ty del" ". fr fr fr";gap:0 8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+  .show-en .vrow{grid-template-columns:auto 1fr 1fr auto auto;grid-template-areas:"ic es en ty del" ". fr fr fr fr"}
+  .vrow .ic{grid-area:ic;display:flex}
+  .vrow .es-in{grid-area:es}.vrow .en-in{grid-area:en}.vrow select{grid-area:ty}.vrow .del{grid-area:del}.vrow .vfrom{grid-area:fr}
+  .vrow:last-child{border-bottom:0}
+  .vrow input,.vrow select{padding:6px 9px;border-color:transparent;background:transparent}
+  .vrow input:hover,.vrow select:hover{border-color:var(--input-b)}
+  .vrow input:focus{background:var(--input)}
+  .vrow .es-in{font:600 20px 'Cormorant Garamond',serif}
+  .vrow .en-in{display:none;color:#cfd5df}
+  .show-en .vrow .en-in{display:block}
+  .vrow select{width:auto;font-size:13px;color:var(--soft)}
+  .vfind{display:flex;gap:8px;align-items:center;margin:4px 0 2px}.vfind input{flex:1}
+  .vfind .muted{font-size:12px;white-space:nowrap}
+  .vrow.found,.lyric.found{animation:found 2.2s ease-out}
+  .w.hit{color:var(--now);text-decoration:underline;text-decoration-color:var(--now);text-underline-offset:4px}
+  .inlyr{background:transparent;border:0;box-shadow:none;padding:0 0 0 2px;font:italic 500 14px 'Cormorant Garamond',serif;color:var(--gold-hi);text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer;text-transform:none;letter-spacing:0}
+  .vhits{grid-column:1/-1;margin:6px 0 2px 10px;display:grid;gap:6px}
+  .vhits .hit{margin:0}
+  .ytfound{font-size:14px;line-height:1.5;margin:0 0 8px}
+  a.btnlink{display:inline-flex;align-items:center;text-decoration:none;font:700 15px/1.15 Cinzel,serif;letter-spacing:.04em;color:var(--gold-hi);
+    background:linear-gradient(var(--ghost1),var(--ghost2));border:1px solid var(--gold-dim);border-radius:5px;padding:8px 13px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 2px 6px rgba(0,0,0,.5);text-shadow:0 1px 0 #000}
+  a.btnlink:hover{filter:brightness(1.15)}
+  @keyframes found{0%,35%{background:var(--nowbg);box-shadow:inset 3px 0 0 var(--now)}100%{background:transparent;box-shadow:inset 3px 0 0 transparent}}
+  .vfrom{font:italic 500 14px 'Cormorant Garamond',serif;color:var(--en);margin:0 0 0 10px}
+  .grouphead{margin:16px 0 0}
+  .addrow{display:grid;grid-template-columns:1fr 1fr auto auto;gap:8px}
+  @media (max-width:520px){ .addrow{grid-template-columns:1fr 1fr} .show-en .vrow{grid-template-columns:auto minmax(0,1.25fr) minmax(0,1fr) auto;grid-template-areas:"ic es en del" ". fr fr ty"}
+    .show-en .vrow input{padding-left:4px;padding-right:4px} .vrow .del{padding:4px} }
+  /* word type icons: chest = thing, sword = action, sparkle = describes it */
+  svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;overflow:visible;flex:none}
+  .spark{fill:#ffe9a8;stroke:none}
+  .notype{opacity:.35}
+  .tip h3{display:flex;gap:9px;align-items:center}
+  .tip h3 svg.i{width:26px;height:26px}
+  .key{margin:4px 0 8px;font-size:13px}
+  .htr summary{cursor:pointer;font:700 11px Cinzel,serif;letter-spacing:.14em;color:var(--gold);list-style:none}
+  .htr summary::before{content:"▸ "}.htr[open] summary::before{content:"▾ "}
+  .htr summary b{color:var(--gold-hi);font-weight:700}
+  .htr p{margin:10px 0}
+  .htInfo{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:6px;background:rgba(255,255,255,.03);font-size:13px;color:#cfd5df}
+  .htInfo b{color:var(--gold-hi)}
+  .htInfo ol{margin:6px 0 0;padding-left:18px}.htInfo li{margin:2px 0}
+  textarea.spoil{color:transparent;text-shadow:0 0 8px rgba(200,200,200,.55);user-select:none}
+  .htHid{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:12px}
+  .pairs.spoil .pen:not(.none){filter:blur(5px);cursor:pointer;transition:filter .15s}
+  .pairs.spoil .pen.peek{filter:none}
+  .htr select{margin:10px 0 8px}
+  .pairs{max-height:340px;overflow:auto;margin-top:10px;border-top:1px solid var(--line)}
+  .pair{padding:6px 0;border-bottom:1px solid var(--line)}
+  .pair .pes{font:500 15px/1.4 Inter,sans-serif;color:var(--es)}
+  .pair .pen{font:400 14px/1.4 Inter,sans-serif;color:var(--en)}
+  .pair.warn{background:linear-gradient(90deg,rgba(255,180,60,.08),transparent 70%)}
+  .ptag{font:600 10px Inter,sans-serif;font-style:normal;letter-spacing:.04em;color:var(--soft);margin-left:8px;border:1px solid var(--line);border-radius:3px;padding:0 4px}
+  .ptag.warn{color:#ffb04a;border-color:#6a4a1a}
+  .pair .pen.none{color:var(--soft);font-style:normal;font-family:Inter;font-size:12px}
+  .sheet.tall{max-height:86vh}
+  .vbox{margin:10px 0 4px;padding:8px 10px;border:1px solid var(--gold-dim);border-radius:6px;background:rgba(0,0,0,.18)}
+  .vline{display:flex;align-items:center;gap:10px;justify-content:space-between}
+  .vline+.vbody+.vline{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+  .vsum{font-size:13px;line-height:1.45}.vsum b{color:var(--gold-hi)}.vsum i{color:var(--soft)}
+  .vline button{flex:none}
+  .vbody{margin-top:8px}
+  .vhead{font:600 18px 'Cormorant Garamond',serif}.vhead b{color:var(--gold-hi)}
+  .vnf{font-size:12px;margin-top:2px}
+  .lbl.mood{margin:16px 0 4px}
+  .tense{margin:8px 0}
+  .tn{font:700 11px Cinzel,serif;letter-spacing:.08em;color:var(--gold);margin-bottom:3px}
+  .tn span{font:italic 500 13px 'Cormorant Garamond',serif;letter-spacing:0;color:var(--soft);margin-left:4px}
+  table.conj{width:100%;border-collapse:collapse;font-size:13px}
+  table.conj td{padding:3px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+  table.conj td:first-child{color:var(--soft);width:52%}
+  table.conj td b{font:600 16px 'Cormorant Garamond',serif;color:var(--ink)}
+  table.conj tr.me td{background:var(--nowbg)}table.conj tr.me td b{color:var(--now)}
+  .vos{display:block;font-size:11px;color:var(--soft)}
+  button.say{display:inline-grid;place-items:center;width:38px;height:32px;padding:0;border-radius:5px;margin-left:6px;flex:none;
+    background:linear-gradient(var(--ghost1),var(--ghost2));border-color:var(--gold-dim)}
+  button.say svg{width:17px;height:17px;fill:currentColor}
+  .sayable{cursor:pointer}.sayable:hover{text-decoration:underline dotted;text-underline-offset:3px}
+  .gotw{color:var(--unc)}.gotw.near{text-decoration:underline dotted;text-underline-offset:3px}
+  .cmp{margin-top:3px;font:400 12px Inter,sans-serif;font-style:normal}
+  .cmp .muted{font-size:12px}
+  .cmpb{display:inline-block;font:600 11px Inter,sans-serif;font-style:normal;border-radius:3px;padding:1px 6px;border:1px solid}
+  .cmpb.close{color:var(--unc);border-color:#1f4a28;background:#08130b}
+  .cmpb.partly{color:#ffb04a;border-color:#6a4a1a;background:#160e05}
+  .cmpb.diff{color:var(--soft);border-color:var(--line)}
+  .ensum{display:none;font-size:12px;color:var(--soft);margin-bottom:10px}
+  .show-en .ensum{display:block}
+  .en .src{font:500 10px Inter,sans-serif;letter-spacing:.04em;color:var(--soft);margin-left:6px;font-style:normal;opacity:.8}
+  .key summary{cursor:pointer;font:700 11px Cinzel,serif;letter-spacing:.14em;color:var(--gold);padding:4px 0}
+  .key .tiers{margin:6px 0 10px}
+  .key .grid4{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;align-items:center;text-align:center;margin-bottom:10px}
+  .key .grid4 .h{font:700 10px Cinzel,serif;letter-spacing:.1em;color:var(--soft)}
+  .key .cell{border:1px solid var(--line);border-radius:6px;padding:7px 4px;background:var(--input);color:#e9d9b0}
+  .key .cell b{display:block;color:var(--ink);font-weight:500;font-size:13px}
+  .key .others{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+  .key .others div{display:flex;gap:8px;align-items:center;color:#e9d9b0}
+  .key .others span{color:var(--ink)}
+  .key .others small{color:var(--soft)}
+
+  /* theme picker */
+  .themes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .themes button{display:flex;align-items:center;gap:6px;text-align:left;padding:9px 8px;font-size:12px;letter-spacing:.01em;white-space:nowrap;overflow:hidden}
+  .themes button:not(.on){background:transparent;border-color:var(--line);color:var(--ink)}
+  .sw{display:flex;flex:none}.sw i{width:11px;height:11px;border-radius:50%;margin-left:-3px;border:1.5px solid rgba(0,0,0,.6)}
+  /* toasts */
+  #toasts{position:fixed;top:14px;left:0;right:0;z-index:20;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+  .toast{font:700 14px Cinzel,serif;color:var(--gold-hi);background:var(--tip2);border:1px solid var(--gold);border-radius:6px;
+    padding:8px 16px;box-shadow:0 6px 24px rgba(0,0,0,.6);animation:tin .3s ease;transition:opacity .5s,transform .5s;text-shadow:0 1px 0 #000}
+  .toast.xp{color:var(--now);border-color:var(--gold-dim);font-size:13px}
+  .toast.big{font-size:20px;padding:14px 26px;text-align:center;box-shadow:0 0 40px rgba(244,213,141,.35),0 6px 24px rgba(0,0,0,.6)}
+  .toast.big small{display:block;font:500 13px Inter;color:var(--soft);letter-spacing:0}
+  .toast.out{opacity:0;transform:translateY(-10px)}
+  @keyframes tin{from{opacity:0;transform:translateY(-10px) scale(.96)}}
+
+  /* print: plain paper, whatever the theme */
+  #print{display:none}
+  @media print{
+    @page{margin:16mm 14mm}
+    body{background:#fff;color:#000;font:11pt/1.35 Georgia,"Times New Roman",serif}
+    body > *:not(#print){display:none !important}
+    #print{display:block}
+    #print h1{font:bold 18pt Georgia,serif;color:#000;text-shadow:none;margin:0 0 2pt}
+    #print .meta{font-size:9pt;color:#555;margin-bottom:10pt}
+    #print h2{font:bold 10pt Georgia,serif;color:#000;text-shadow:none;text-transform:uppercase;letter-spacing:.08em;margin:14pt 0 4pt;break-after:avoid}
+    #print table{width:100%;border-collapse:collapse}
+    #print th{text-align:left;font-size:8.5pt;text-transform:uppercase;letter-spacing:.06em;color:#555;border-bottom:1pt solid #000;padding:3pt 4pt}
+    #print td{padding:5pt 4pt;border-bottom:.5pt solid #bbb;vertical-align:top}
+    #print td.es{font-weight:bold;width:38%}
+    #print td.ty{width:18%;font-size:9pt;color:#555}
+    #print tr{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <symbol id="chest" viewBox="0 0 24 24"><path d="M3 11V8.5A4.5 4.5 0 0 1 7.5 4h9A4.5 4.5 0 0 1 21 8.5V11"/><rect x="3" y="11" width="18" height="9" rx="1"/><path d="M3 14h18"/><rect x="10.5" y="12" width="3" height="4" rx=".6"/></symbol>
+  <symbol id="sword" viewBox="0 0 24 24"><path d="M20.5 3.5v3L10.5 16.5l-3-3L17.5 3.5z"/><path d="M5.5 12.5l6 6"/><path d="M8.5 15.5L4.5 19.5"/><circle cx="3.8" cy="20.2" r="1"/></symbol>
+  <symbol id="sparkle" viewBox="0 0 24 24"><path class="spark" d="M20 0l1.1 2.9L24 4l-2.9 1.1L20 8l-1.1-2.9L16 4l2.9-1.1z"/><path class="spark" d="M23 9l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z"/></symbol>
+  <symbol id="chest-e" viewBox="0 0 24 24"><g transform="translate(-1 2) scale(.88)"><use href="#chest"/></g><use href="#sparkle"/></symbol>
+  <symbol id="sword-e" viewBox="0 0 24 24"><g transform="translate(-1 2) scale(.88)"><use href="#sword"/></g><use href="#sparkle"/></symbol>
+  <symbol id="hood" viewBox="0 0 24 24"><path d="M12 3C8 3 6 6.5 6 10.5V14c0 1 .5 2 1.5 2.5L6 21h12l-1.5-4.5c1-.5 1.5-1.5 1.5-2.5v-3.5C18 6.5 16 3 12 3z"/><path d="M8.8 11.2c.7 2 1.7 3 3.2 3s2.5-1 3.2-3c-1-.8-2.1-1.2-3.2-1.2s-2.2.4-3.2 1.2z" fill="currentColor" fill-opacity=".35"/></symbol>
+  <symbol id="pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+  <symbol id="chain" viewBox="0 0 24 24"><path d="M10 14l-1.8 1.8a3.2 3.2 0 0 1-4.5-4.5l3-3a3.2 3.2 0 0 1 4.5 0"/><path d="M14 10l1.8-1.8a3.2 3.2 0 0 1 4.5 4.5l-3 3a3.2 3.2 0 0 1-4.5 0"/><path d="M9.5 14.5l5-5"/></symbol>
+  <symbol id="bang" viewBox="0 0 24 24"><path d="M10.2 3h3.6l-.8 12h-2z" fill="currentColor"/><circle cx="12" cy="19" r="1.8" fill="currentColor"/></symbol>
+  <symbol id="tag" viewBox="0 0 24 24"><path d="M3.5 11.5V4h7.5l9.5 9.5-7.5 7.5z"/><circle cx="7.5" cy="8" r="1.4"/></symbol>
+  <symbol id="scroll" viewBox="0 0 24 24"><path d="M7 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7"/><path d="M7 4a2 2 0 0 0-2 2v1h4M7 4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-1h4M12 9h4M12 13h4"/></symbol>
+  <symbol id="dots" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="18" cy="12" r="1.2" fill="currentColor"/></symbol>
+</svg>
+<div class="wrap" id="app"></div>
+<div id="print"></div>
+<div id="toasts"></div>
+
+<div class="sheet" id="sheet"><div class="tip">
+  <button class="x" onclick="closeSheet()">×</button>
+  <div id="sheetBody"></div>
+</div></div>
+
+<div class="tapbar" id="tapbar" hidden><div class="tip">
+  <div class="muted">Tap the moment each line starts (or press Space).</div>
+  <div id="tapLine"></div>
+  <div class="row">
+    <button class="ghost" onclick="tapUndo()">Undo</button>
+    <button id="tapBtn" onclick="tap()">Tap</button>
+    <button class="ghost" onclick="tapDone()">Done</button>
+  </div>
+</div></div>
+
+<script>
+/* ---------- storage ---------- */
+const store = {
+  songs(){ return JSON.parse(localStorage.getItem('letras.songs')||'[]') },
+  save(list){ localStorage.setItem('letras.songs', JSON.stringify(list)) },
+  get(id){ return this.songs().find(s=>s.id===id) },
+  put(song){ const l=this.songs().filter(s=>s.id!==song.id); l.unshift(song); this.save(l) },
+  remove(id){ this.save(this.songs().filter(s=>s.id!==id)) }
+};
+const vocab = {
+  all(){ return JSON.parse(localStorage.getItem('letras.vocab')||'[]') },
+  save(l){ localStorage.setItem('letras.vocab', JSON.stringify(l)) },
+  has(es){ return this.all().some(v=>v.es.toLowerCase()===es.toLowerCase()) },
+  add(v){ const l=this.all(); l.push({id:'v'+Date.now()+Math.random().toString(36).slice(2,6), ...v}); this.save(l) },
+  update(id,patch){ this.save(this.all().map(v=>v.id===id?{...v,...patch}:v)) },
+  remove(id){ this.save(this.all().filter(v=>v.id!==id)) }
+};
+const TYPES = ['Noun','Verb','Adjective','Adverb','Pronoun','Preposition','Conjunction','Determiner','Interjection','Phrase','Other'];
+function toType(pos){
+  const p = (pos||'').toLowerCase();
+  if(p.includes('noun')) return 'Noun';
+  if(p==='article' || p==='determiner') return 'Determiner';
+  const t = TYPES.find(t=>t.toLowerCase()===p);
+  return t || (p ? 'Other' : '');
+}
+/* rarity: rank in the 200,000 most-used Spanish words (FrequencyWords, from film subtitles) */
+const TIERS = [[1000,'Common'],[3000,'Uncommon'],[6000,'Rare'],[10000,'Epic'],[20000,'Legendary'],[Infinity,'Mythic']];
+const TIER_NAMES = [...TIERS.map(t=>t[1]),'Unknown'];
+let RANK = null, rankP = null;
+function loadRanks(){
+  if(!rankP) rankP = fetch('data/es_rank.txt').then(r=>r.text()).then(t=>{
+    RANK = new Map(); t.split('\n').forEach((w,i)=>{ w = w.trim(); if(w && !RANK.has(w)) RANK.set(w,i+1) });
+  }).catch(()=>{ RANK = new Map() });
+  return rankP;
+}
+function rarity(w){
+  if(!RANK) return null;
+  const r = RANK.get(w.toLowerCase());
+  return r ? {name:TIERS.find(t=>r<=t[0])[1], rank:r} : {name:'Unknown', rank:null};
+}
+const rcls = r => r ? 'r-'+r.name.toLowerCase() : '';
+/* word type icon: chest = thing, sword = action, sparkle = describes it */
+const TYPE_ICON = {Noun:'chest', Verb:'sword', Adjective:'chest-e', Adverb:'sword-e', Pronoun:'hood', Preposition:'pin',
+  Conjunction:'chain', Determiner:'tag', Interjection:'bang', Phrase:'scroll', Other:'dots'};
+const ico = t => `<svg class="i ${t?'':'notype'}"><use href="#${TYPE_ICON[t]||'dots'}"/></svg>`;
+const KEY = () => `<details class="key"><summary>KEY · WHAT THE COLOURS AND ICONS MEAN</summary>
+  <div class="tiers">Colour = how rare the word is:<br>${TIER_NAMES.map(n=>`<span class="r-${n.toLowerCase()}">${n}</span>`).join(' · ')}</div>
+  <div>Icon = what kind of word it is:</div>
+  <div class="grid4" style="margin-top:6px">
+    <div></div><div class="h">A THING</div><div class="h">AN ACTION</div>
+    <div class="h">IS IT</div><div class="cell">${ico('Noun')}<b>Noun</b></div><div class="cell">${ico('Verb')}<b>Verb</b></div>
+    <div class="h">DESCRIBES IT</div><div class="cell">${ico('Adjective')}<b>Adjective</b></div><div class="cell">${ico('Adverb')}<b>Adverb</b></div>
+  </div>
+  <div class="others">${[['Pronoun','yo, tú'],['Preposition','en, bajo'],['Conjunction','y, pero'],['Determiner','el, un'],
+    ['Interjection','¡ay!'],['Phrase','a few words'],['Other','']].map(([t,e])=>`<div>${ico(t)}<span>${t} <small>${e}</small></span></div>`).join('')}</div>
+</details>`;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- XP, levels, quests ---------- */
+// XP is worked out from what you've done, so deleting things takes it back
+const XP_LINE = 10, XP_WORD = 5, XP_QUEST = 100;
+const xpFor = L => 50*L*(L-1);              // level 2 = 100, 3 = 300, 4 = 600, 5 = 1000…
+const songDone = s => { const n = s.lines.filter((l,i)=>l.trim()).length;
+  return n>0 && s.lines.every((l,i)=>!l.trim() || s.mine[i]) };
+const songProg = s => { const idx = s.lines.map((l,i)=>l.trim()?i:-1).filter(i=>i>=0);
+  return {done:idx.filter(i=>s.mine[i]).length, total:idx.length} };
+// A permanent record of earned lines and quests: deleting a song keeps its XP,
+// and each line or quest can only pay out once (re-adding a song earns nothing twice)
+const ledger = {
+  get(){ return JSON.parse(localStorage.getItem('letras.xp')||'null') || {lines:{}, quests:{}} },
+  save(l){ localStorage.setItem('letras.xp', JSON.stringify(l)) },
+  sync(){
+    const l = this.get(); let changed = false;
+    store.songs().forEach(s=>{
+      s.lines.forEach((t,i)=>{ const k = s.id+':'+i; if(t.trim() && s.mine[i] && !l.lines[k]){ l.lines[k]=1; changed=true } });
+      if(songDone(s) && !l.quests[s.id]){ l.quests[s.id] = s.title; changed=true }
+    });
+    if(changed) this.save(l);
+    return l;
+  }
+};
+function stats(){
+  const l = ledger.sync();
+  const lines = Object.keys(l.lines).length, quests = Object.keys(l.quests);
+  const words = vocab.all().length;
+  const xp = lines*XP_LINE + words*XP_WORD + quests.length*XP_QUEST;
+  let level = 1; while(xpFor(level+1) <= xp) level++;
+  return {xp, level, lines, words, quests, questTitles:l.quests,
+    into:xp-xpFor(level), need:xpFor(level+1)-xpFor(level)};
+}
+
+/* ---------- save file (export / import) ---------- */
+function exportSave(){
+  const data = {app:'letras', version:1, saved:new Date().toISOString(), vocab:vocab.all(), xp:ledger.sync()};
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data,null,1)], {type:'application/json'}));
+  a.download = `letras-save-${new Date().toISOString().slice(0,10)}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+  toast('Save file downloaded');
+}
+function importSave(file){
+  if(!file) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    let d; try{ d = JSON.parse(rd.result) }catch(e){ d = null }
+    if(!d || d.app!=='letras' || !Array.isArray(d.vocab) || !d.xp){ toast("That isn't a Letras save file"); return }
+    const before = stats();
+    // words: add the ones you don't have, and fill in blanks on the ones you do
+    const list = vocab.all(); let added = 0;
+    d.vocab.forEach(v=>{
+      if(!v || !v.es) return;
+      const have = list.find(x=>x.es.toLowerCase()===String(v.es).toLowerCase());
+      if(have){ ['en','type','song','line'].forEach(k=>{ if(!have[k] && v[k]) have[k]=v[k] }) }
+      else { list.push({...v, id:v.id||'v'+Date.now()+Math.random().toString(36).slice(2,6)}); added++ }
+    });
+    vocab.save(list);
+    // XP: join both records, so nothing is counted twice
+    const l = ledger.get();
+    Object.assign(l.lines, d.xp.lines||{}); Object.assign(l.quests, d.xp.quests||{});
+    ledger.save(l);
+    const after = stats();
+    localStorage.setItem('letras.seen', JSON.stringify({xp:after.xp, level:after.level, quests:after.quests}));
+    toast(`Save loaded<small>${added} new word${added===1?'':'s'} · +${after.xp-before.xp} XP${after.level>before.level?' · Level '+after.level+'!':''}</small>`, 'big');
+    home();
+  };
+  rd.readAsText(file);
+}
+function checkProgress(){
+  const s = stats(), seen = JSON.parse(localStorage.getItem('letras.seen')||'null');
+  if(seen){
+    if(s.xp > seen.xp) toast(`+${s.xp-seen.xp} XP`, 'xp');
+    s.quests.filter(id=>!seen.quests.includes(id)).forEach(id=>
+      toast(`Quest complete!<small>${esc(s.questTitles[id])} · +${XP_QUEST} XP</small>`, 'big'));
+    if(s.level > seen.level) toast(`Level ${s.level}!<small>You feel your Spanish growing stronger.</small>`, 'big');
+  }
+  localStorage.setItem('letras.seen', JSON.stringify({xp:s.xp, level:s.level, quests:s.quests}));
+  const tb = $('#songBar'); if(tb && cur){ const p = songProg(cur);
+    tb.style.width = (p.total?100*p.done/p.total:0)+'%'; $('#songBarT').textContent = `${p.done} / ${p.total} lines translated` }
+}
+function toast(html, kind){
+  const t = document.createElement('div'); t.className = 'toast '+(kind||''); t.innerHTML = html;
+  $('#toasts').appendChild(t);
+  setTimeout(()=>t.classList.add('out'), kind==='big'?3200:1600);
+  setTimeout(()=>t.remove(), kind==='big'?3800:2200);
+}
+
+/* ---------- translation services (free, no key) ---------- */
+async function gTranslate(text, from='es', to='en'){
+  const u = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${from}&tl=${to}&dt=t&q=`+encodeURIComponent(text);
+  const j = await (await fetch(u)).json();
+  return j[0].map(s=>s[0]).join('');
+}
+async function translateLines(lines){
+  const out = [];
+  for(let i=0;i<lines.length;i+=25){
+    const chunk = lines.slice(i,i+25);
+    const res = (await gTranslate(chunk.join('\n'))).split('\n');
+    chunk.forEach((_,k)=>out.push((res[k]||'').trim()));
+  }
+  return out;
+}
+async function wiktionary(word){
+  try{
+    const r = await fetch('https://en.wiktionary.org/api/rest_v1/page/definition/'+encodeURIComponent(word));
+    if(!r.ok) return [];
+    const j = await r.json();
+    const out = (j.es||[]).map(e=>({pos:e.partOfSpeech,
+      defs:e.definitions.map(d=>d.definition.replace(/<[^>]+>/g,'').trim()).filter(Boolean).slice(0,4)}));
+    // "first-person singular present indicative of llevar" → the verb is llevar
+    const lemmas = [];
+    (j.es||[]).forEach(e=>{ if(!/verb/i.test(e.partOfSpeech)) return;
+      let any = false;
+      e.definitions.forEach(d=>{
+        const t = d.definition.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+        const m = t.match(/(?:person|infinitive|participle|gerund|imperative|inflection|indicative|subjunctive)[^]*?\bof ([a-záéíóúüñ]+)/i);
+        if(m){ any = true; if(!lemmas.some(x=>x.lemma===m[1].toLowerCase())) lemmas.push({lemma:m[1].toLowerCase(), desc:t}) }
+      });
+      if(!any && /(ar|er|ir|ír)(se)?$/.test(word) && !lemmas.some(x=>x.lemma===word)) lemmas.push({lemma:word, desc:'infinitive'});
+    });
+    out.lemmas = lemmas;
+    return out;
+  }catch{ return [] }
+}
+
+/* ---------- themes (colour palettes) ---------- */
+const THEMES = {
+  ember:   {name:'Ember Forge',    bg:'#140d09',glow1:'#3a1d0c',glow2:'#2a1408',panel1:'#22160f',panel2:'#180f0a',gold:'#c27a3a',goldHi:'#ffcf8a',goldDim:'#5a3a1e',ink:'#efe2d2',soft:'#a08670',line:'#33241a',es:'#e2cdb4',en:'#c9a57a',btn1:'#4a3020',btn2:'#2a1a10',ghost1:'#2e1f15',ghost2:'#1e140d',input:'#0d0805',inputB:'#3e2a1c',xp1:'#b8501a',xp2:'#ffb04a',xpglow:'#ff9a3a',now:'#ff9a3a',nowbg:'rgba(255,150,60,.14)',nowglow:'rgba(255,150,60,.6)',tip1:'#1e140d',tip2:'#100a06'},
+  midnight:{name:'Midnight Gold',  bg:'#0b0e14',glow1:'#2a1f45',glow2:'#2a1a0e',panel1:'#151c28',panel2:'#0f141d',gold:'#c9a55a',goldHi:'#f4d58d',goldDim:'#5e4d2c',ink:'#dfe4ec',soft:'#8a93a3',line:'#232c3c',es:'#c9d0db',en:'#b9a77d',btn1:'#8a2a1f',btn2:'#4d120c',ghost1:'#1c2433',ghost2:'#121822',input:'#070a0f',inputB:'#2a3344',xp1:'#6b3fb8',xp2:'#a87bff',xpglow:'#a87bff',now:'#a87bff',nowbg:'rgba(168,123,255,.12)',nowglow:'rgba(168,123,255,.6)',tip1:'#0e121c',tip2:'#080a10'},
+  arcane:  {name:'Royal Arcane',   bg:'#0f0b1a',glow1:'#2c1d55',glow2:'#1a1238',panel1:'#1a1430',panel2:'#120e22',gold:'#b8bfd0',goldHi:'#e6dcff',goldDim:'#4a4560',ink:'#e4e0f2',soft:'#8f88aa',line:'#2a2342',es:'#cfc8e6',en:'#b3a6d6',btn1:'#34449e',btn2:'#1c2560',ghost1:'#241d3e',ghost2:'#18132b',input:'#0a0713',inputB:'#332b52',xp1:'#5a2fb8',xp2:'#b48cff',xpglow:'#a07bff',now:'#c9b2ff',nowbg:'rgba(180,140,255,.14)',nowglow:'rgba(180,140,255,.6)',tip1:'#17122a',tip2:'#0c0918'},
+  grove:   {name:'Elven Grove',    bg:'#0a120e',glow1:'#16301f',glow2:'#1f1a0c',panel1:'#13201a',panel2:'#0d1712',gold:'#b99a52',goldHi:'#ece3b6',goldDim:'#4a4428',ink:'#e2e8de',soft:'#86988c',line:'#1f2e26',es:'#cfd8cc',en:'#c2b78a',btn1:'#2a6a44',btn2:'#163a25',ghost1:'#18281f',ghost2:'#101b15',input:'#050b08',inputB:'#26382d',xp1:'#9a7a2a',xp2:'#ecd27a',xpglow:'#e0c060',now:'#ecd27a',nowbg:'rgba(236,210,122,.12)',nowglow:'rgba(236,210,122,.5)',tip1:'#13201a',tip2:'#09100c'},
+  frost:   {name:'Frost Citadel',  bg:'#0a1118',glow1:'#16304a',glow2:'#0f2030',panel1:'#13202b',panel2:'#0d1720',gold:'#8fb3c9',goldHi:'#e2f3ff',goldDim:'#33495a',ink:'#e3edf4',soft:'#7f95a6',line:'#1e2f3d',es:'#c9d8e4',en:'#9fbdd0',btn1:'#2b5a78',btn2:'#163246',ghost1:'#172633',ghost2:'#0f1a24',input:'#060b10',inputB:'#24384a',xp1:'#3a7fb0',xp2:'#a8e2ff',xpglow:'#8fd6ff',now:'#a8e2ff',nowbg:'rgba(150,210,255,.12)',nowglow:'rgba(150,210,255,.55)',tip1:'#12202b',tip2:'#0a121a'},
+  blood:   {name:'Blood & Iron',   bg:'#0f0c0c',glow1:'#3a0f0c',glow2:'#1f1410',panel1:'#1c1616',panel2:'#141010',gold:'#8a8580',goldHi:'#f0e2c8',goldDim:'#3e3936',ink:'#ece4dc',soft:'#9a8f88',line:'#2a2222',es:'#d8cfc6',en:'#c4a898',btn1:'#9a1d14',btn2:'#560c07',ghost1:'#261e1e',ghost2:'#181313',input:'#080606',inputB:'#362c2c',xp1:'#8f1a12',xp2:'#ff5a48',xpglow:'#ff4a3a',now:'#e0443a',nowbg:'rgba(224,68,58,.13)',nowglow:'rgba(224,68,58,.55)',tip1:'#1c1616',tip2:'#0e0b0b'}
+};
+const cssVar = k => '--'+k.replace(/[A-Z]/g, m=>'-'+m.toLowerCase());
+let theme = localStorage.getItem('letras.theme');
+function applyTheme(id){
+  if(!THEMES[id]) id = 'ember';
+  theme = id; localStorage.setItem('letras.theme', id);
+  Object.entries(THEMES[id]).forEach(([k,v])=>{ if(k!=='name') document.documentElement.style.setProperty(cssVar(k), v) });
+}
+applyTheme(theme);
+let showThemes = false;
+const themePicker = () => !showThemes ? '' : `<div class="panel">
+    <div class="lbl">CHANGE THEME</div>
+    <div class="themes">${Object.entries(THEMES).map(([id,t])=>`
+      <button class="${id===theme?'on':''}" onclick="applyTheme('${id}');home()">
+        <span class="sw"><i style="background:${t.panel1};margin-left:0"></i><i style="background:${t.gold}"></i><i style="background:${t.xp2}"></i></span>${t.name}</button>`).join('')}
+    </div>
+  </div>`;
+
+/* ---------- Quest log (home) ---------- */
+let tab = 'search';
+function home(){
+  vFind = ''; fromBag = false; if(!window._pasteFill) window._ytKeep = null;
+  stopPlayer(); closeSheet();
+  const saved = store.songs(), s = stats();
+  $('#app').innerHTML = `
+    <div class="row" style="justify-content:space-between;margin:6px 0 16px">
+      <h1>Letras</h1>
+      <div class="row">
+        <button class="ghost ${showThemes?'on':''}" onclick="showThemes=!showThemes;home()">Theme</button>
+        <button class="ghost" onclick="vocabView()">Word Bag · ${s.words}</button>
+      </div>
+    </div>
+    ${themePicker()}
+    <div class="panel">
+      <div class="hero">
+        <div class="lvl">${s.level}</div>
+        <div style="flex:1">
+          <div class="lbl">LEVEL ${s.level} · SPANISH ADVENTURER</div>
+          <div class="bar gold" style="margin-top:8px"><i style="width:${100*s.into/s.need}%"></i></div>
+          <div class="barT"><span>${s.into} / ${s.need} XP to level ${s.level+1}</span><span>${s.xp} XP</span></div>
+        </div>
+      </div>
+      <div class="stats"><span><b>${s.quests.length}</b> quests done</span><span><b>${s.lines}</b> lines</span><span><b>${s.words}</b> words</span></div>
+    </div>
+    <div class="panel">
+      <div class="lbl" style="margin-bottom:10px">NEW QUEST</div>
+      <div class="row" style="margin-bottom:12px">
+        <button class="chip ${tab==='search'?'on':''}" onclick="tab='search';window._pasteFill=null;home()">Find a song</button>
+        <button class="chip ${tab==='paste'?'on':''}" onclick="tab='paste';home()">Paste lyrics</button>
+      </div>
+      ${tab==='search' ? `
+        <form class="row" onsubmit="event.preventDefault();search()">
+          <input id="q" placeholder="Song and artist, or a YouTube link" autocomplete="off" oninput="if(/youtu\.?be|youtube\.com/i.test(this.value) && ytId(this.value)) search()">
+          <button>Search</button>
+        </form>
+        <div id="hits" style="margin-top:8px"></div>`
+      : `
+        ${window._pasteFill&&window._pasteFill.yt?`<p class="muted ytfound">The YouTube video will be linked to this song.</p>`:''}
+        <input id="pt" placeholder="Song title" style="margin-bottom:8px" value="${esc((window._pasteFill||{}).song||'')}">
+        <input id="pa" placeholder="Artist" style="margin-bottom:8px" value="${esc((window._pasteFill||{}).artist||'')}">
+        <textarea id="pl" placeholder="Paste the Spanish lyrics here, one line per row"></textarea>
+        <div class="row" style="margin-top:10px"><button onclick="pasteSong()">Begin quest</button></div>`}
+    </div>
+    ${saved.length ? `<div class="panel"><div class="lbl" style="margin-bottom:4px">QUEST LOG</div>
+      ${saved.map(q=>{ const p = songProg(q), d = songDone(q); return `
+        <div class="quest" onclick="openSong('${q.id}')">
+          <div><div class="qt">${esc(q.title)}</div><div class="muted">${esc(q.artist||'')}</div></div>
+          <div class="row" style="gap:4px">${d?'<span class="done-badge">COMPLETE</span>':`<span class="muted">${p.done}/${p.total}</span>`}
+            <button class="del" title="Abandon quest" onclick="event.stopPropagation();if(confirm('Abandon this quest? Your translations for it will be deleted, but the XP you earned stays.')){store.remove('${q.id}');checkProgress();home()}">✕</button></div>
+          <div class="bar ${d?'gold':''}"><i style="width:${p.total?100*p.done/p.total:0}%"></i></div>
+        </div>`}).join('')}
+    </div>` : ''}
+    <div class="panel">
+      <div class="lbl">SAVE FILE</div>
+      <p class="muted" style="margin:8px 0 10px">Keep your word bag and XP in a file, or load them on another device. Loading adds to what's here; it never deletes.</p>
+      <div class="row">
+        <button class="ghost" onclick="exportSave()">Export save</button>
+        <button class="ghost" onclick="$('#importFile').click()">Import save</button>
+        <input type="file" id="importFile" accept=".json,application/json" hidden onchange="importSave(this.files[0]);this.value=''">
+      </div>
+    </div>`;
+}
+
+// Turn a YouTube video title like "Luis Fonsi - Despacito ft. Daddy Yankee (Official Video)"
+// into lyrics searches: "Luis Fonsi Despacito", then "Despacito" alone
+function ytGuess(title, channel){
+  const junk = /official|oficial|video|v[ií]deo|audio|lyric|letra|visuali[sz]er|\bhd\b|\b4k\b|remaster|en vivo|live|clip|mv\b/i;
+  let t = title.replace(/[\(\[【][^\)\]】]*[\)\]】]/g, m => junk.test(m) ? ' ' : m)   // drop "(Official Video)", "[Letra]"…
+               .replace(/\s+(ft\.?|feat\.?|featuring|con|x)\s+.*$/i, ' ')                 // drop "ft. Someone" at the end
+               .replace(/\b(official|oficial)\b.*$/i, ' ')
+               .replace(/["“”]/g,'').replace(/\s+/g,' ').trim();
+  let artist = '', song = t;
+  if(/\s[-–—]\s/.test(t)) t = t.replace(/\s*[|·].*$/, '');      // "Artist - Song | extra": drop the extra
+  t = t.trim();
+  const m = t.match(/^(.+?)\s+[-–—|·]\s+(.+)$/);
+  if(m){ artist = m[1].replace(/\s*[,&].*$/,'').trim(); song = m[2].trim() }
+  else artist = (channel||'').replace(/vevo$/i,'').replace(/\s*-\s*topic$/i,'').replace(/official|oficial|music|tv$/ig,'')
+                 .replace(/([a-z])([A-Z])/g,'$1 $2').trim();
+  const bare = song.replace(/\s*[\(\[][^\)\]]*[\)\]]/g,'').trim();     // song name without any brackets
+  return {artist, song, queries:[...new Set([artist?artist+' '+song:'', artist&&bare!==song?artist+' '+bare:'', song, bare, t].filter(Boolean))]};
+}
+async function search(){
+  const q = $('#q').value.trim(); if(!q) return;
+  $('#hits').innerHTML = '<p class="muted">Searching…</p>';
+  window._pasteFill = null;
+  let queries = [q], note = '', guess = {song:q, artist:''};
+  // you edited the name the link gave: keep the same video
+  window._ytPick = window._ytKeep && !/youtu\.?be|youtube\.com/i.test(q) ? window._ytKeep.vid : null;
+  if(window._ytPick && q===window._ytKeep.q) guess = {song:window._ytKeep.song, artist:window._ytKeep.artist};
+  const vid = /youtu\.?be|youtube\.com/i.test(q) ? ytId(q) : null;
+  if(vid){
+    try{
+      const o = await (await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+vid))).json();
+      const g = ytGuess(o.title, o.author_name);
+      queries = g.queries; window._ytPick = vid; guess = {song:g.song, artist:g.artist};
+      window._ytKeep = {vid, song:g.song, artist:g.artist, q:queries[0]};
+      $('#q').value = queries[0];                  // show the name it found instead of the link
+      note = `<p class="muted ytfound">Video: “${esc(o.title)}” · searched for <b>${esc(queries[0])}</b>. The video will be linked to the song you pick.</p>`;
+    }catch{ $('#hits').innerHTML = '<p class="muted">Could not read that YouTube link. Type the song and artist instead.</p>'; return }
+  }
+  try{
+    let hits = [];
+    for(const qq of queries){
+      const r = await (await fetch('https://lrclib.net/api/search?q='+encodeURIComponent(qq))).json();
+      hits = r.filter(h=>h.plainLyrics).slice(0,8);
+      if(hits.length) break;
+    }
+    window._hits = hits; window._guess = {...guess, yt:window._ytPick};
+    const mins = d => d ? `${Math.floor(d/60)}:${String(Math.round(d%60)).padStart(2,'0')}` : '';
+    const nLines = h => h.plainLyrics.split('\n').filter(l=>l.trim()).length;
+    $('#hits').innerHTML = note + (hits.length ? `<div class="pickHead"><b>PICK YOUR SONG · ${hits.length} FOUND</b>
+      <span>Tap the one that matches. They're often the same song posted more than once, so any of them works. “Synced” ones light up each line along with the music.</span></div>`
+      + '<div class="songGrid">' + hits.map((h,i)=>
+      `<button class="hit songHit" onclick="pickHit(${i})"><span class="shTxt">${esc(h.trackName)}<small>${esc(h.artistName)}${h.albumName&&h.albumName!==h.trackName?' · '+esc(h.albumName):''}</small>
+        <small>${[mins(h.duration), nLines(h)+' lines', h.syncedLyrics?'synced':''].filter(Boolean).join(' · ')}</small></span><span class="shGo">Choose ▸</span></button>`).join('') + '</div>'
+      : notFound());
+  }catch{ $('#hits').innerHTML = '<p class="muted">Could not reach the lyrics site. Try again, or paste the lyrics.</p>' }
+}
+function pickHit(i){
+  const h = window._hits[i];
+  const lines = h.plainLyrics.split('\n');
+  const song = {id:'l'+h.id, title:h.trackName, artist:h.artistName, lines, mine:{}, en:null,
+    times:alignTimes(lines, h.syncedLyrics), duration:h.duration, delay:0};
+  const old = store.get(song.id), keep = old || song;
+  if(window._ytPick) keep.yt = window._ytPick;      // came from a YouTube link: link that video
+  window._ytPick = null;
+  store.put(keep); openSong(song.id);
+}
+// Nothing in the lyrics library: offer to paste them by hand (form filled in, video kept) or look them up
+// Open a Google search in a new tab with what's in a search bar (optionally only on one site)
+function webSearch(inputId, site){
+  const q = $('#'+inputId).value.replace(/\s+/g,' ').trim(); if(!q) return;
+  window.open('https://www.google.com/search?q='+encodeURIComponent((site?'site:'+site+' ':'')+q), '_blank', 'noopener');
+}
+const clip = t => String(t||'').replace(/\s+/g,' ').trim();
+function notFound(){
+  const g = window._guess;
+  return `<p class="muted">Not in the lyrics library${g.yt?' (it may be a less known song)':''}. You can still use it: find the lyrics online and paste them in.</p>
+    <form class="row" style="margin-top:8px" onsubmit="event.preventDefault();webSearch('lyrWeb')">
+      <input id="lyrWeb" value="${esc(clip(`${g.song} ${g.artist} letra`))}" autocomplete="off">
+      <button class="ghost">Search ↗</button>
+    </form>
+    <div class="row" style="margin-top:8px"><button onclick="pasteFromSearch()">Paste the lyrics myself</button></div>`;
+}
+function pasteFromSearch(){
+  window._pasteFill = window._guess; tab = 'paste'; home();
+}
+function pasteSong(){
+  const lines = $('#pl').value.split('\n');
+  if(!lines.join('').trim()) return alert('Paste some lyrics first.');
+  const song = {id:'p'+Date.now(), title:$('#pt').value.trim()||'Untitled song', artist:$('#pa').value.trim(), lines, mine:{}, en:null};
+  const f = window._pasteFill; if(f && f.yt) song.yt = f.yt;     // the YouTube link searched before comes along
+  window._pasteFill = null;
+  store.put(song); openSong(song.id);
+}
+
+/* ---------- Quest (song view) ---------- */
+let cur = null;
+function openSong(id){
+  stopPlayer();
+  cur = store.get(id); closeSheet();
+  if(cur.delay==null) cur.delay = 0;
+  const p = songProg(cur);
+  const ytSearch = 'https://www.youtube.com/results?search_query='+encodeURIComponent(cur.title+' '+(cur.artist||''));
+  $('#app').innerHTML = `
+    <div class="top"><div class="row">
+      <button class="ghost" onclick="if(fromBag){fromBag=false;vocabView()}else home()">${fromBag?'← Word Bag':'←'}</button>
+      <div style="flex:1"></div>
+      <button id="enBtn" onclick="toggleEn()">Reveal translation</button>
+    </div></div>
+    <div class="panel">
+      <div class="lbl">QUEST</div>
+      <h2>${esc(cur.title)}</h2>
+      <div class="muted">${esc(cur.artist||'')}</div>
+      <div class="bar" style="margin-top:10px"><i id="songBar" style="width:${p.total?100*p.done/p.total:0}%"></i></div>
+      <div class="barT"><span id="songBarT">${p.done} / ${p.total} lines translated</span><span>+${XP_LINE} XP a line</span></div>
+    </div>
+    <div class="panel">
+      <div class="yt" id="ytWrap" hidden><div id="yt"></div></div>
+      <div class="pbar" id="pbar" hidden>
+        <button class="pb" id="pbPlay" title="Play" onclick="pbToggle()">${IC.play}</button>
+        <button class="pb" title="Back 5 seconds" onclick="pbBack()">${IC.back}</button>
+        <button class="pb" title="Forward 5 seconds" onclick="pbFwd()">${IC.fwd}</button>
+        <input type="range" id="pbSeek" min="0" max="1000" value="0" oninput="pbDrag=true;pbShowTime(this.value)" onchange="pbSeek(this.value)">
+        <span class="pbt" id="pbTime">0:00</span>
+        <button class="pb" id="pbMute" title="Mute" onclick="pbMute()">${IC.vol}</button>
+      </div>
+      <div id="pbHelp" class="muted" style="font-size:12px;margin:-4px 0 10px" hidden>Your phone wants one tap on the video itself to allow sound. Tap it, and it hides again once it plays.</div>
+      <form class="row" onsubmit="event.preventDefault();loadVideo($('#ytUrl').value)">
+        <input id="ytUrl" placeholder="Paste a YouTube link" value="${cur.yt?'https://youtu.be/'+cur.yt:''}" autocomplete="off">
+        <button class="small">Play</button>
+      </form>
+      <div style="margin-top:6px"><a class="small" href="${ytSearch}" target="_blank" rel="noopener">Find it on YouTube ↗</a>
+        <span class="muted"> then copy the link from the address bar</span></div>
+      <div id="ytMsg" class="muted" style="margin-top:8px"></div>
+      <div class="row" id="syncRow" style="margin-top:10px;gap:6px" hidden>
+        <span id="syncInfo" class="muted" style="flex-basis:100%"></span>
+        <button class="ghost small" onclick="nudge(0.5)">Lyrics too early</button>
+        <button class="ghost small" onclick="nudge(-0.5)">Lyrics too late</button>
+        <button class="ghost small" onclick="startTap()">Tap to sync</button>
+      </div>
+    </div>
+    ${humanPanel()}
+    <div class="panel" id="lyrics"><div class="ensum" id="enSum">${enSummary()}</div>${cur.lines.map((l,i)=> l.trim()
+      ? `<div class="lyric" data-i="${i}"><div class="es">${words(l)}</div>
+          <input class="mine ${cur.mine[i]?'done':''}" data-i="${i}" placeholder="Your translation…" value="${esc(cur.mine[i]||'')}">
+          <div class="en" id="en${i}">${enHtml(i)}</div></div>`
+      : `<div class="gap"></div>`).join('')}</div>`;
+  document.querySelectorAll('.mine').forEach(inp=>inp.addEventListener('change',e=>{
+    const i=e.target.dataset.i, v=e.target.value.trim();
+    if(v) cur.mine[i]=v; else delete cur.mine[i];
+    e.target.classList.toggle('done',!!v); store.put(cur); checkProgress();
+    const el = $('#en'+i); if(el) el.innerHTML = enHtml(i); fillCmp();
+  }));
+  window.scrollTo(0,0);
+  if(cur.yt) loadVideo(cur.yt);
+  if(cur.times===undefined && cur.id[0]==='l'){
+    const song = cur;
+    fetch('https://lrclib.net/api/get/'+cur.id.slice(1)).then(r=>r.json()).then(h=>{
+      song.times = alignTimes(song.lines, h.syncedLyrics); song.duration = h.duration;
+      store.put(song); if(cur===song) syncInfo();
+    }).catch(()=>{});
+  }
+}
+function words(line){
+  return line.split(/(\s+)/).map(t=>{
+    if(/^\s+$/.test(t)) return t;
+    const clean = t.replace(/^[^\p{L}]+|[^\p{L}]+$/gu,'');
+    return clean ? `<span class="w" data-w="${esc(clean.toLowerCase())}">${esc(t)}</span>` : esc(t);
+  }).join('');
+}
+// Each line's English has a source: a person's translation you pasted (LyricsTranslate, Genius…) or Google
+const srcOf = i => (cur.enSrc && cur.enSrc[i]) || 'Google';
+const isHuman = i => !!(cur.en && cur.en[i] && srcOf(i)!=='Google');
+const humanLines = () => cur.lines.map((l,i)=>l.trim() && isHuman(i) ? i : -1).filter(i=>i>=0);
+function enHtml(i){
+  if(!cur.en || !cur.en[i]) return '';
+  if(cur.en[i]==='↑') return '<span class="src">↑ translated with the line above</span>';
+  const mark = !isHuman(i) && humanLines().length ? '<span class="src">machine</span>' : '';
+  const c = cur.mine[i] ? CMP[i+'|'+cur.mine[i]+'|'+cur.en[i]] : null;
+  return (cur.mine[i] ? refHtml(i) : esc(cur.en[i])) + mark
+    + (cur.mine[i] ? `<div class="cmp">${c ? cmpHtml(c) : '<span class="muted">comparing…</span>'}</div>` : '');
+}
+// Your own line against the reference. Three checks, the best one counts:
+// 1. the same English words, where a close-meaning word also counts (sea ≈ ocean, via Datamuse)
+// 2. the same words as Google's version of the line
+// 3. your English put back into Spanish, against the real lyric
+const SYN = {}, CMP = {};
+async function synonyms(w){
+  if(SYN[w]) return SYN[w];
+  return SYN[w] = fetch('https://api.datamuse.com/words?max=100&ml='+encodeURIComponent(w)).then(r=>r.json())
+    .then(a=>new Set(a.flatMap(x=>x.word.split(/\s+/)).map(x=>stem(x.toLowerCase())))).catch(()=>new Set());
+}
+const ES_STOP = new Set('a al de del el la las lo los un una unos unas y e o u que en con por para me te se mi tu su mis tus sus le les nos es no ya yo tú el él ella'.split(' '));
+const esWords = t => fold(t).split(/[^a-zñ]+/).filter(w=>w.length>1 && !ES_STOP.has(w)).map(w=>w.slice(0,5));
+const dice = (A,B) => { A = new Set(A); B = new Set(B); if(!A.size||!B.size) return 0; let n=0; A.forEach(w=>{ if(B.has(w)) n++ }); return 2*n/(A.size+B.size) };
+async function cmpLine(i){
+  const mine = cur.mine[i], ref = cur.en && cur.en[i];
+  if(!mine || !ref || ref==='↑') return null;
+  const key = i+'|'+mine+'|'+ref; if(CMP[key]) return CMP[key];
+  const mineW = [...new Set(enWords(mine))], refW = [...new Set(enWords(ref))];
+  const near = {};                                  // reference word → your word that means the same
+  await Promise.all(refW.filter(w=>!mineW.includes(w)).map(async w=>{
+    const raw = ref.split(/\s+/).find(t=>enWords(t)[0]===w) || w;
+    const syn = await synonyms(raw.toLowerCase().replace(/[^a-z'-]/g,''));
+    let hit = mineW.find(m=>syn.has(m));
+    if(!hit) for(const m of mineW.filter(m=>!refW.includes(m))){            // and the other way: your word's close words
+      if((await synonyms(m)).has(w)){ hit = m; break } }
+    if(hit) near[w] = hit;
+  }));
+  const matched = refW.filter(w=>mineW.includes(w)).length + 0.6*refW.filter(w=>!mineW.includes(w) && near[w]).length;   // a close word counts a bit less
+  const enScore = refW.length && mineW.length ? 2*matched/(refW.length+mineW.length) : 0;
+  const mtScore = cur.mt && cur.mt[i] ? sim(mine, cur.mt[i]) : 0;
+  let esScore = 0;
+  try{ esScore = dice(esWords(await gTranslate(mine,'en','es')), esWords(cur.lines[i])) }catch{}
+  const sc = Math.min(1, Math.max(enScore, mtScore, esScore));
+  const miss = [...new Set(ref.split(/\s+/).filter(t=>{ const w = enWords(t)[0]; return w && !mineW.includes(w) && !near[w] }).map(t=>t.replace(/[^\p{L}'’-]/gu,'')))];
+  return CMP[key] = {sc, level: sc>=0.7 ? 'close' : sc>=0.4 ? 'partly' : 'diff', miss, near};
+}
+function refHtml(i){                     // the reference, with your words green and close-meaning ones dotted green
+  const mineW = new Set(enWords(cur.mine[i]||'')), c = CMP[i+'|'+cur.mine[i]+'|'+cur.en[i]];
+  return cur.en[i].split(/(\s+)/).map(t=>{ const w = enWords(t)[0];
+    if(w && mineW.has(w)) return `<span class="gotw">${esc(t)}</span>`;
+    if(w && c && c.near[w]) return `<span class="gotw near" title="you wrote “${esc(c.near[w])}”">${esc(t)}</span>`;
+    return esc(t) }).join('');
+}
+function cmpHtml(c){
+  if(!c) return '';
+  const label = {close:'Close', partly:'Partly there', diff:'Different'}[c.level];
+  return `<span class="cmpb ${c.level}">${label} · ${Math.round(c.sc*100)}%</span>${c.miss.length&&c.level!=='close'?` <span class="muted">missed: ${c.miss.slice(0,6).map(esc).join(', ')}</span>`:''}`;
+}
+let cmpRun = 0;
+async function fillCmp(){                // works out every line's comparison, then paints them
+  const run = ++cmpRun, song = cur;
+  const idx = cur.lines.map((_,i)=>i).filter(i=>cur.mine[i] && cur.en && cur.en[i] && cur.en[i]!=='↑');
+  const res = await Promise.all(idx.map(i=>cmpLine(i).catch(()=>null)));
+  if(run!==cmpRun || cur!==song) return;
+  idx.forEach(i=>{ const el = $('#en'+i); if(el) el.innerHTML = enHtml(i) });
+  const sm = $('#enSum'); if(sm) sm.innerHTML = enSummary();
+}
+function cmpSummary(){
+  const cs = cur.lines.map((_,i)=>cur.mine[i] && cur.en && cur.en[i] ? CMP[i+'|'+cur.mine[i]+'|'+cur.en[i]] : null).filter(Boolean);
+  if(!cs.length) return '';
+  const n = l => cs.filter(c=>c.level===l).length;
+  return `<br>Your translations: ${cs.length} line${cs.length>1?'s':''} · <span class="cmpb close">${n('close')} close</span> <span class="cmpb partly">${n('partly')} partly</span> <span class="cmpb diff">${n('diff')} different</span>`;
+}
+function enSummary(){
+  const all = cur.lines.filter(l=>l.trim()).length, h = humanLines();
+  if(!h.length) return 'Translation by Google (machine). For a better one, open “Human translation” above.' + cmpSummary();
+  const names = [...new Set(h.map(srcOf))].join(', ');
+  return (all-h.length ? `Translation: ${h.length} lines by people (${esc(names)}) · ${all-h.length} by Google, marked “machine”`
+                      : `Translation by people (${esc(names)})`) + cmpSummary();
+}
+async function fillGoogle(){                       // only the lines no person has translated
+  const need = cur.lines.map((l,i)=>l.trim() && !(cur.en && cur.en[i]) ? i : -1).filter(i=>i>=0);
+  if(!need.length) return;
+  const res = await guideFor(need);
+  cur.en = cur.en || []; cur.enSrc = cur.enSrc || [];
+  need.forEach((i,k)=>{ cur.en[i] = res[k]; cur.enSrc[i] = 'Google' });
+  store.put(cur);
+}
+function paintEn(){
+  cur.lines.forEach((_,i)=>{ const el = $('#en'+i); if(el) el.innerHTML = enHtml(i) });
+  const sm = $('#enSum'); if(sm) sm.innerHTML = enSummary();
+  fillCmp();
+}
+async function toggleEn(){
+  const box = $('#lyrics'), btn = $('#enBtn');
+  if(box.classList.contains('show-en')){ box.classList.remove('show-en'); btn.textContent='Reveal translation'; return }
+  btn.disabled = true; btn.textContent = 'Translating…';
+  try{ await fillGoogle(); paintEn() }
+  catch{ alert('Translation failed. Check your connection and try again.'); btn.disabled=false; btn.textContent='Reveal translation'; return }
+  btn.disabled = false;
+  box.classList.add('show-en'); btn.textContent='Hide translation';
+}
+
+/* ---------- human translation: find it, paste it, line it up ---------- */
+const HUMAN_SITES = [['LyricsTranslate','lyricstranslate.com','English'], ['Genius','genius.com','English Translation'], ['Musixmatch','musixmatch.com','English translation']];
+function humanPanel(open){
+  const h = humanLines(), names = [...new Set(h.map(srcOf))].join(', ');
+  return `<details class="panel htr" id="humanTr" ${open?'open':''}>
+    <summary>HUMAN TRANSLATION · <b>${h.length ? `${h.length} lines from ${esc(names)}` : 'none yet'}</b></summary>
+    <p class="muted">Translations made by people read better than machine ones. Lines it doesn't cover get Google's translation.</p>
+    <div class="htInfo"><b>How to import a translation</b>
+      <ol>
+        <li>Tap <b>Search</b>, or try the sites one by one in this order.</li>
+        <li>On the song's page, copy only the <b>English</b> lyrics.</li>
+        <li>Pick the site under <b>Pasting from</b> and paste into the box. It hides right away, so no spoilers.</li>
+        <li>Tap <b>Line it up</b>. English stays blurred: tap a line to peek if you need to check it.</li>
+        <li>Tap <b>Use this translation</b> to save.</li>
+      </ol></div>
+    <form class="row" onsubmit="event.preventDefault();webSearch('trWeb')">
+      <input id="trWeb" value="${esc(clip(`${cur.title} ${cur.artist||''} English translation`))}" autocomplete="off">
+      <button class="ghost">Search ↗</button>
+    </form>
+    <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px">${HUMAN_SITES.map((x,k)=>`<button class="ghost small" onclick="webSearch('trWeb','${x[1]}')">${k+1}. ${x[0]} ↗</button>`).join('')}</div>
+    <div class="row" style="margin-top:10px;gap:8px"><span class="muted" style="white-space:nowrap">Pasting from</span>
+    <select id="htSrc" style="margin:0">${HUMAN_SITES.map(x=>`<option>${x[0]}</option>`).join('')}<option>Other</option></select></div>
+    <div style="height:8px"></div>
+    <textarea id="htText" placeholder="Paste the English translation here, one line per row" oninput="htHide(this)"></textarea>
+    <div class="htHid" id="htHid" hidden><span class="muted" id="htHidN"></span><button class="ghost small" onclick="htPeek()">Show</button></div>
+    <div class="row" style="margin-top:10px;gap:8px">
+      <button onclick="lineUp()">Line it up</button>
+      ${h.length?'<button class="ghost" onclick="dropHuman()">Remove it</button>':''}
+    </div>
+    <div id="htPreview"></div>
+  </details>`;
+}
+// Matching a pasted translation to the Spanish lines.
+// Google's line-by-line translation is used only as a guide: each pasted English line is compared
+// with each machine line by the words they share, and the best pairing that keeps the order is
+// found (like a diff). Extra lines on either side can be skipped, two lines can be joined into one,
+// and a chorus sung twice but written once reuses its translation.
+const EN_STOP = new Set('a an the i you he she it we they me him her us them my your his its our their mine yours to of in on at for from by with and or but so if as is am are was were be been being do does did have has had will would can could should not no yes that this these those there here what who when where why how all just oh ah yeah la na hey up out into than then too very towards toward through about onto upon around across'.split(' '));
+const stem = w => w.replace(/(ing|ed|es|s|ly)$/,'').slice(0,6);
+const enWords = t => String(t||'').toLowerCase().replace(/\bby (myself|yourself|himself|herself|itself|ourselves|yourselves|themselves|oneself)\b/g,'alone').replace(/'(m|s|re|ll|ve|d|t)\b/g,'').split(/[^a-z\u00e0-\u00ff]+/).filter(w=>w.length>1 && !EN_STOP.has(w)).map(stem);
+function sim(a, b){
+  const A = new Set(enWords(a)), B = new Set(enWords(b));
+  if(!A.size || !B.size) return 0;
+  let n = 0; A.forEach(w=>{ if(B.has(w)) n++ });
+  return 2*n/(A.size+B.size);
+}
+function cleanPaste(text){
+  return text.replace(/\r/g,'').split('\n')
+    .map(l=>l.trim().replace(/\s*[\(\[]\s*x\s*\d+\s*[\)\]]\s*$/i,'').replace(/\s+x\d+$/i,'').trim())   // drop "(x2)"
+    .filter(l=>l && !/^\[.*\]$/.test(l) && !/^\(?\s*x\s*\d+\s*\)?$/i.test(l));                             // drop [Chorus]
+}
+async function guideFor(idx){                      // Google lines for matching, kept so they're fetched once
+  cur.mt = cur.mt || [];
+  const need = idx.filter(i=>!cur.mt[i]);
+  if(need.length){ const r = await translateLines(need.map(i=>cur.lines[i])); need.forEach((i,k)=>cur.mt[i] = r[k]); store.put(cur) }
+  return idx.map(i=>cur.mt[i]);
+}
+async function alignPaste(lines, text){
+  const en = cleanPaste(text);
+  const idx = lines.map((l,i)=>l.trim()?i:-1).filter(i=>i>=0);
+  const g = await guideFor(idx);
+  const n = idx.length, m = en.length, BASE = 0.15;
+  // best[i][j]: best score using the first i Spanish and first j English lines
+  const best = Array.from({length:n+1},()=>new Float64Array(m+1)), how = Array.from({length:n+1},()=>new Array(m+1));
+  for(let i=0;i<=n;i++) for(let j=0;j<=m;j++){
+    if(!i && !j) continue;
+    let b = -1e9, h = null;
+    const tryMove = (v, mv) => { if(v>b){ b=v; h=mv } };
+    if(i && j)   tryMove(best[i-1][j-1] + BASE + sim(g[i-1], en[j-1]), 'm');                    // one to one
+    if(i)        tryMove(best[i-1][j] - 0.05, 'gs');                                                     // Spanish line left out
+    if(j)        tryMove(best[i][j-1], 'ge');                                                     // English line left out
+    if(i>1 && j) tryMove(best[i-2][j-1] + BASE + sim(g[i-2]+' '+g[i-1], en[j-1]) - 0.03, 'j');   // two Spanish = one English
+    if(i && j>1) tryMove(best[i-1][j-2] + BASE + sim(g[i-1], en[j-2]+' '+en[j-1]) - 0.08, 's');  // one Spanish = two English
+    best[i][j] = b; how[i][j] = h;
+  }
+  const map = {}; let i = n, j = m, extra = 0;
+  while(i>0 || j>0){
+    const h = how[i][j];
+    if(h==='m'){ const sc = sim(g[i-1], en[j-1]); map[idx[i-1]] = {t:en[j-1], sure:sc>=0.2, kind:'match'}; i--; j-- }
+    else if(h==='j'){ const sc = sim(g[i-2]+' '+g[i-1], en[j-1]);
+      map[idx[i-2]] = {t:en[j-1], sure:sc>=0.2, kind:'match'}; map[idx[i-1]] = {t:'↑', sure:sc>=0.2, kind:'joined'}; i-=2; j-- }
+    else if(h==='s'){ const sc = sim(g[i-1], en[j-2]+' '+en[j-1]); map[idx[i-1]] = {t:en[j-2]+' / '+en[j-1], sure:sc>=0.2, kind:'match'}; i--; j-=2 }
+    else if(h==='gs') i--;
+    else { extra++; j-- }
+  }
+  // a line sung again (a chorus) takes the translation it got the first time
+  let repeats = 0;
+  idx.forEach((k,p)=>{ if(map[k]) return;
+    const first = idx.slice(0,p).find(q=>fold(lines[q])===fold(lines[k]) && map[q] && map[q].kind!=='joined');
+    if(first!=null){ map[k] = {t:map[first].t, sure:true, kind:'repeat'}; repeats++ } });
+  const vals = Object.values(map);
+  return {map, es:n, en:m, extra, repeats, check:vals.filter(v=>!v.sure).length, missing:n-vals.length};
+}
+// Pasted English is hidden at once so the song isn't spoiled
+function htHide(t){
+  const n = cleanPaste(t.value).length, box = $('#htHid');
+  if(!n){ t.classList.remove('spoil'); box.hidden = true; return }
+  if(!t.dataset.peek) t.classList.add('spoil');
+  $('#htHidN').textContent = `Translation pasted (${n} line${n>1?'s':''})${t.classList.contains('spoil')?', hidden so it won’t spoil the song':''}.`;
+  box.hidden = false; box.querySelector('button').textContent = t.classList.contains('spoil') ? 'Show' : 'Hide';
+}
+function htPeek(){
+  const t = $('#htText'); t.classList.toggle('spoil'); t.dataset.peek = t.classList.contains('spoil') ? '' : '1'; htHide(t);
+}
+async function lineUp(){
+  const text = $('#htText').value; if(!text.trim()){ $('#htPreview').innerHTML = '<p class="muted">Paste the English first.</p>'; return }
+  $('#htPreview').innerHTML = '<p class="muted">Lining up…</p>';
+  let a;
+  try{ a = await alignPaste(cur.lines, text) }
+  catch{ $('#htPreview').innerHTML = '<p class="muted">Could not line it up (no connection?). Try again.</p>'; return }
+  window._align = a;
+  const bits = [`${a.es-a.missing-a.check} lines matched`];
+  if(a.check) bits.push(`<b>${a.check} to check</b>`);
+  if(a.repeats) bits.push(`${a.repeats} chorus repeat${a.repeats>1?'s':''} filled in`);
+  if(a.missing) bits.push(`${a.missing} left for Google`);
+  if(a.extra) bits.push(`${a.extra} pasted line${a.extra>1?'s':''} not used`);
+  const tag = v => v.kind==='repeat' ? '<span class="ptag">repeat</span>' : v.sure ? '' : '<span class="ptag warn">check this</span>';
+  $('#htPreview').innerHTML = `<p class="muted">${bits.join(' · ')}.${a.check?' Lines marked “check this” share few words with the machine translation, so look at them.':''}</p>
+    <div class="pairs spoil" onclick="const e=event.target.closest('.pen');if(e)e.classList.toggle('peek')">${cur.lines.map((l,i)=>{ if(!l.trim()) return ''; const v = a.map[i];
+      return `<div class="pair ${v&&!v.sure?'warn':''}"><div class="pes">${esc(l)}</div>
+      ${!v ? '<div class="pen none">no line here, Google will fill it</div>'
+        : v.kind==='joined' ? '<div class="pen none">↑ translated together with the line above</div>'
+        : `<div class="pen">${esc(v.t)}${tag(v)}</div>`}</div>` }).join('')}</div>
+    <div class="row" style="margin-top:10px"><button onclick="useHuman()">Use this translation</button></div>`;
+}
+function useHuman(){
+  const a = window._align; if(!a) return;
+  const src = $('#htSrc').value;
+  cur.en = cur.en || []; cur.enSrc = cur.enSrc || [];
+  cur.lines.forEach((l,i)=>{
+    if(a.map[i]){ cur.en[i] = a.map[i].t; cur.enSrc[i] = src }
+    else if(isHuman(i)){ cur.en[i] = null; cur.enSrc[i] = null }   // an older paste's line: let Google redo it
+  });
+  store.put(cur); refreshHuman();
+  toast(`Translation saved<small>${Object.keys(a.map).length} lines from ${esc(src)}</small>`);
+}
+function dropHuman(){
+  if(!confirm('Remove the pasted translation? Google will translate those lines instead.')) return;
+  cur.lines.forEach((l,i)=>{ if(isHuman(i)){ cur.en[i] = null; cur.enSrc[i] = null } });
+  store.put(cur); refreshHuman();
+}
+async function refreshHuman(){
+  $('#humanTr').outerHTML = humanPanel(false);
+  if($('#lyrics').classList.contains('show-en')){ try{ await fillGoogle() }catch{} }
+  paintEn();
+}
+
+/* ---------- synced lyrics ---------- */
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[^\p{L}\p{N}]/gu,'');
+function parseLrc(text){
+  return (text||'').split('\n').map(l=>{
+    const m = l.match(/^\[(\d+):(\d+(?:\.\d+)?)\](.*)$/);
+    return m ? {t:+m[1]*60 + +m[2], text:m[3].trim()} : null;
+  }).filter(x=>x && x.text);
+}
+function alignTimes(lines, synced){
+  const s = parseLrc(synced); if(!s.length) return null;
+  const idx = lines.map((l,i)=>l.trim()?i:-1).filter(i=>i>=0);
+  const times = lines.map(()=>null);
+  if(idx.length===s.length){ idx.forEach((i,k)=>times[i]=s[k].t); return times }
+  let p = 0;
+  idx.forEach(i=>{
+    const n = norm(lines[i]);
+    for(let k=p;k<Math.min(s.length,p+6);k++) if(norm(s[k].text)===n){ times[i]=s[k].t; p=k+1; return }
+  });
+  return times.some(t=>t!=null) ? times : null;
+}
+
+/* ---------- YouTube player ---------- */
+let player = null, ytReady = null, tick = null, nowIdx = -1;
+function ytId(s){
+  s = (s||'').trim();
+  if(/^[\w-]{11}$/.test(s)) return s;
+  const m = s.match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([\w-]{11})/);
+  return m ? m[1] : null;
+}
+function ytApi(){
+  if(!ytReady) ytReady = new Promise(res=>{
+    window.onYouTubeIframeAPIReady = res;
+    const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s);
+  });
+  return ytReady;
+}
+let pendingVid = null, pbDrag = false, needTap = false;
+const IC = {
+  play:'<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',
+  pause:'<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>',
+  back:'<svg viewBox="0 0 24 24"><path d="M12 5V2L7 6.5 12 11V7.5a5.5 5.5 0 1 1-5.5 5.5H4a8 8 0 1 0 8-8z"/><text x="12" y="16.3" font-size="6.5" font-family="Inter,sans-serif" font-weight="700" text-anchor="middle">5</text></svg>',
+  fwd:'<svg viewBox="0 0 24 24"><path transform="matrix(-1 0 0 1 24 0)" d="M12 5V2L7 6.5 12 11V7.5a5.5 5.5 0 1 1-5.5 5.5H4a8 8 0 1 0 8-8z"/><text x="12" y="16.3" font-size="6.5" font-family="Inter,sans-serif" font-weight="700" text-anchor="middle">5</text></svg>',
+  vol:'<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>',
+  mute:'<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.6 3 2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4z"/></svg>'
+};
+const mmss = t => { t = Math.max(0, Math.floor(t||0)); return Math.floor(t/60)+':'+String(t%60).padStart(2,'0') };
+const playing = () => player && player.getPlayerState && [1,3].includes(player.getPlayerState());
+function pbToggle(){
+  if(!player || !player.playVideo) return;
+  if(playing()){ player.pauseVideo(); return }
+  player.playVideo();
+  // phones can refuse to start a hidden video: then show it for one tap
+  setTimeout(()=>{ if(player && !playing() && $('#ytWrap')){ needTap = true; $('#ytWrap').classList.add('show'); $('#pbHelp').hidden = false } }, 1800);
+}
+function pbFwd(){ if(player && player.seekTo){ const d = player.getDuration() || Infinity; player.seekTo(Math.min(d, player.getCurrentTime()+5), true) } }
+function pbBack(){ if(player && player.seekTo) player.seekTo(Math.max(0, player.getCurrentTime()-5), true) }
+function pbSeek(v){ pbDrag = false; if(player && player.seekTo) player.seekTo(v/1000*player.getDuration(), true) }
+function pbMute(){
+  if(!player || !player.isMuted) return;
+  if(player.isMuted()) player.unMute(); else player.mute();
+  setTimeout(pbPaint, 80);
+}
+function pbShowTime(v){ const d = player && player.getDuration ? player.getDuration() : 0; $('#pbTime').textContent = `${mmss(v/1000*d)} / ${mmss(d)}` }
+function pbPaint(){
+  if(!player || !player.getDuration || !$('#pbar')) return;
+  const d = player.getDuration()||0, t = player.getCurrentTime()||0;
+  if(!pbDrag){ $('#pbSeek').value = d ? Math.round(1000*t/d) : 0; $('#pbTime').textContent = `${mmss(t)} / ${mmss(d)}` }
+  const on = playing(); $('#pbPlay').innerHTML = on ? IC.pause : IC.play; $('#pbPlay').title = on ? 'Pause' : 'Play';
+  const mu = player.isMuted && player.isMuted(); $('#pbMute').innerHTML = mu ? IC.mute : IC.vol; $('#pbMute').title = mu ? 'Unmute' : 'Mute';
+}
+async function loadVideo(input){
+  const id = ytId(input);
+  if(!id){ $('#ytMsg').textContent = 'That doesn\'t look like a YouTube link.'; return }
+  cur.yt = id; store.put(cur);
+  $('#ytMsg').textContent = '';
+  const song = cur;
+  await ytApi();
+  if(cur!==song || !$('#ytWrap')) return;          // you left this song while the player was loading
+  if(player){ if(player.loadVideoById) player.loadVideoById(id); else pendingVid = id; return }
+  $('#ytWrap').hidden = false; $('#pbar').hidden = false;
+  player = new YT.Player('yt', {videoId:id, playerVars:{playsinline:1, rel:0},
+    events:{
+      onReady: ()=>{ if(pendingVid){ player.loadVideoById(pendingVid); pendingVid = null } syncInfo(); pbPaint() },
+      onStateChange: e=>{ pbPaint();
+        if(e.data===1 && needTap){ needTap = false; $('#ytWrap').classList.remove('show'); $('#pbHelp').hidden = true } },
+      onError: e=>{ $('#ytMsg').textContent = (e.data===101||e.data===150)
+        ? 'This video won\'t play outside YouTube. Try another upload of the song, like a lyric video.'
+        : 'This video can\'t be played. Try another link.' }
+    }});
+  $('#syncRow').hidden = false;
+  clearInterval(tick); tick = setInterval(follow, 150);
+}
+function stopPlayer(){
+  clearInterval(tick); tick = null; nowIdx = -1;
+  if(player){ try{player.destroy()}catch{} player = null } pendingVid = null; needTap = false;
+  tapping = false; $('#tapbar').hidden = true;
+}
+function syncInfo(){
+  const el = $('#syncInfo'); if(!el || !cur) return;
+  if(!cur.times){ el.textContent = 'No timings for this song yet. Press Play, then use Tap to sync.'; return }
+  let msg = `Lyrics follow the song · delay ${cur.delay>0?'+':''}${cur.delay.toFixed(1)} s`;
+  const vd = player && player.getDuration ? player.getDuration() : 0;
+  if(vd && cur.duration && Math.abs(vd-cur.duration) > 4)
+    msg += ` · this video is ${Math.round(Math.abs(vd-cur.duration))} s ${vd>cur.duration?'longer':'shorter'} than the album version, so it may need a nudge`;
+  el.textContent = msg;
+}
+function nudge(d){ cur.delay = Math.round((cur.delay + d)*10)/10; store.put(cur); syncInfo(); nowIdx = -1 }
+function follow(){
+  if(!player || !player.getCurrentTime || !cur) return;
+  pbPaint();
+  let i = -1;
+  if(tapping) i = tapIdx;
+  else if(cur.times){
+    const t = player.getCurrentTime() - cur.delay;
+    cur.times.forEach((x,k)=>{ if(x!=null && x<=t) i = k });
+  }
+  if(i===nowIdx) return;
+  nowIdx = i;
+  document.querySelectorAll('.lyric.now,.lyric.next').forEach(x=>x.classList.remove('now','next'));
+  const el = document.querySelector(`.lyric[data-i="${i}"]`); if(!el) return;
+  el.classList.add(tapping?'next':'now');
+}
+
+/* ---------- tap to sync ---------- */
+let tapping = false, tapIdx = -1, tapTimes = [], tapHist = [];
+const nextLine = from => { for(let i=from;i<cur.lines.length;i++) if(cur.lines[i].trim()) return i; return -1 };
+function startTap(){
+  if(!player || !player.seekTo){ alert('Load the YouTube video first.'); return }
+  closeSheet();
+  tapping = true; tapTimes = cur.lines.map(()=>null); tapHist = []; tapIdx = nextLine(0); nowIdx = -2;
+  $('#tapbar').hidden = false; showTapLine();
+  player.seekTo(0); player.playVideo();
+}
+function showTapLine(){
+  $('#tapLine').textContent = tapIdx>=0 ? cur.lines[tapIdx] : 'All lines done. Press Done.';
+  $('#tapBtn').disabled = tapIdx<0;
+}
+function tap(){
+  if(tapIdx<0) return;
+  tapTimes[tapIdx] = player.getCurrentTime(); tapHist.push(tapIdx);
+  tapIdx = nextLine(tapIdx+1); showTapLine();
+}
+function tapUndo(){
+  if(!tapHist.length) return;
+  tapIdx = tapHist.pop(); tapTimes[tapIdx] = null; showTapLine();
+  player.seekTo(Math.max(0, (tapTimes[tapHist[tapHist.length-1]] ?? 0)), true);
+}
+function tapDone(){
+  tapping = false; $('#tapbar').hidden = true; nowIdx = -2;
+  const all = tapIdx<0, had = cur.times && cur.times.some(t=>t!=null);
+  if(tapHist.length && (all || !had || confirm(`You tapped ${tapHist.length} lines. Replace the song's saved timings with your taps?`))){
+    cur.times = tapTimes; cur.delay = 0; store.put(cur);
+  }
+  syncInfo();
+}
+document.addEventListener('keydown', e=>{
+  if(tapping && e.code==='Space' && document.activeElement.tagName!=='INPUT'){ e.preventDefault(); tap() }
+});
+
+/* ---------- word tooltip ---------- */
+document.addEventListener('click', async e=>{
+  const w = e.target.closest('.w'); if(!w) return;
+  document.querySelectorAll('.w.sel').forEach(x=>x.classList.remove('sel')); w.classList.add('sel');
+  const word = w.dataset.w;
+  $('#sheetBody').innerHTML = `<h3>${esc(word)}</h3><div class="quick muted">Looking up…</div>`;
+  $('#sheet').classList.add('open');
+  const [quick, dict] = await Promise.all([gTranslate(word).catch(()=>''), wiktionary(word), loadRanks()]);
+  if(w.dataset.w !== word || !w.classList.contains('sel')) return;
+  const ly = w.closest('.lyric'), type = toType(dict[0]&&dict[0].pos), rr = rarity(word);
+  const lemmas = dict.lemmas || [];
+  window._lemmas = lemmas; window._verbWord = word;
+  window._pending = {es:word, en:quick||'', type, song:cur?cur.title:'', line:ly&&cur?cur.lines[ly.dataset.i]:'',
+    ...(lemmas.length && lemmas[0].lemma!==word ? {lemma:lemmas.map(l=>l.lemma).join(' / ')} : {})};
+  const saved = vocab.has(word);
+  $('#sheetBody').innerHTML = `<h3 class="${rcls(rr)}">${ico(type)}${esc(word)}${sayBtn(w.textContent.replace(/^[^\p{L}]+|[^\p{L}]+$/gu,''))}</h3>
+    <div class="ty"><span class="${rcls(rr)}">${rr.name}</span> · ${esc(type||'Word')}</div>
+    <div class="rk">${rr.rank?`#${rr.rank.toLocaleString('en-US')} most-used Spanish word`:'Not among the 200,000 most-used Spanish words'}</div>
+    <div class="quick">${esc(quick||'—')}</div>
+    ${verbBox(word, lemmas)}
+    ${dict.length ? dict.map(d=>`<div class="pos">${esc(d.pos.toUpperCase())}</div><ol>${d.defs.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`).join('')
+      : '<div class="muted">No dictionary entry for this exact form (it may be a conjugated verb).</div>'}
+    ${cur?`<div class="flav">“Found in ${esc(cur.title)}.”</div>`:''}
+    <div class="row" style="margin-top:12px;justify-content:space-between">
+      <button class="small ${saved?'ghost':''}" id="addWord" onclick="addPending()">${saved?'✓ In your bag · Show':`Loot to word bag · +${XP_WORD} XP`}</button>
+      <span class="muted" style="font-size:12px">Dictionary: Wiktionary</span>
+    </div>`;
+  if(lemmas.length) verbSummary(word, lemmas);
+});
+/* ---------- hear a word: the device's own Spanish voice ---------- */
+let ES_VOICE = null;
+function pickVoice(){
+  const vs = speechSynthesis.getVoices().filter(v=>/^es([-_]|$)/i.test(v.lang));
+  // a natural-sounding voice first, then Spain, Mexico, US Spanish, then any Spanish
+  ES_VOICE = vs.find(v=>/natural|online|google|neural/i.test(v.name) && /es[-_](ES|MX|US)/i.test(v.lang))
+    || vs.find(v=>/es[-_]ES/i.test(v.lang)) || vs.find(v=>/es[-_](MX|US|419)/i.test(v.lang)) || vs[0] || null;
+}
+if('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice }
+function say(text, slow){
+  if(!('speechSynthesis' in window)){ toast('This browser can\'t speak'); return }
+  if(!ES_VOICE) pickVoice();
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = ES_VOICE ? ES_VOICE.lang : 'es-ES'; if(ES_VOICE) u.voice = ES_VOICE;
+  u.rate = slow ? 0.6 : 0.9;
+  speechSynthesis.speak(u);
+  if(!ES_VOICE && !speechSynthesis.getVoices().some(v=>/^es/i.test(v.lang)))
+    toast('No Spanish voice found<small>Add one in your phone\'s or computer\'s language / text-to-speech settings.</small>');
+}
+const SPK = '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+const sayBtn = (t, cls='') => `<button class="say ${cls}" title="Hear it" onclick="event.stopPropagation();say(this.dataset.t, this.dataset.slow==='1');this.dataset.slow=this.dataset.slow==='1'?'0':'1'" data-t="${esc(t)}">${SPK}</button>`;
+
+/* ---------- verb forms: tense, person and the whole conjugation ---------- */
+const CONJ = {};
+async function conjugation(v){
+  if(v in CONJ) return CONJ[v];
+  let res = null;
+  try{
+    const r = await (await fetch('https://en.wiktionary.org/w/api.php?action=parse&prop=text&format=json&formatversion=2&origin=*&page='+encodeURIComponent(v))).json();
+    const doc = new DOMParser().parseFromString(r.parse.text, 'text/html');
+    const h = doc.querySelector('h2#Spanish');                      // only the Spanish part of the page
+    if(h){
+      let n = (h.closest('.mw-heading')||h).nextElementSibling, t = null;
+      const isConj = x => /nosotros/.test(x.textContent) && /indicative/.test(x.textContent);
+      while(n && !t && !n.classList.contains('mw-heading2')){
+        t = (n.tagName==='TABLE' && isConj(n)) ? n : [...n.querySelectorAll('table')].find(isConj) || null;
+        n = n.nextElementSibling;
+      }
+      if(t) res = parseConj(t);
+    }
+  }catch{}
+  return CONJ[v] = res;
+}
+function parseConj(t){
+  const forms = td => [...td.querySelectorAll('span[lang="es"]')].map(sp=>{
+    const nx = sp.nextElementSibling; return {f:sp.textContent.trim(), tag:nx && nx.tagName==='SUP' ? nx.textContent.replace(/\d/g,'').trim() : ''} });
+  const res = {ger:'', pp:[], moods:[]}; let mood = null;
+  [...t.querySelectorAll('tr')].forEach(tr=>{
+    const c = [...tr.children], first = c[0] ? c[0].textContent.trim().toLowerCase() : '';
+    if(first==='gerund' && c[1]) res.ger = (forms(c[1])[0]||{}).f || c[1].textContent.trim();
+    else if((first==='singular'||first==='plural') && c.length===3 && !mood) res.pp.push(...c.slice(1).map(x=>(forms(x)[0]||{}).f||x.textContent.trim()));
+    else if(['indicative','subjunctive','imperative'].includes(first)){ mood = {mood:first, tenses:[]}; res.moods.push(mood) }
+    else if(mood && c.length===7 && c[0].tagName==='TH') mood.tenses.push({name:first.replace(/\d+$/,''), cells:c.slice(1).map(forms)});
+  });
+  return res.moods.length ? res : null;
+}
+const TENSE = {
+  'indicative|present':['Present','now, or usually'],
+  'indicative|imperfect':['Imperfect (past)','used to, or was …ing: an ongoing past'],
+  'indicative|preterite':['Preterite (past)','did: a finished past action'],
+  'indicative|future':['Future','will'],
+  'indicative|conditional':['Conditional','would'],
+  'subjunctive|present':['Present subjunctive','wishes, doubts, feelings, often after “que”'],
+  'subjunctive|imperfect(ra)':['Past subjunctive (-ra)','“if I were…”, wishes about the past'],
+  'subjunctive|imperfect(se)':['Past subjunctive (-se)','same as the -ra form, just another spelling'],
+  'subjunctive|future':['Future subjunctive','old-fashioned; in laws and poems'],
+  'imperative|affirmative':['Command','do it!'],
+  'imperative|negative':['Negative command','don\'t do it!']
+};
+const PERSONS = ['I (yo)','you (tú)','he, she, you formal (él, ella, usted)','we (nosotros)','you all, in Spain (vosotros)','they, you all (ellos, ellas, ustedes)'];
+const IMP_PERSONS = ['—','you (tú)','you formal (usted)','let\'s (nosotros)','you all, in Spain (vosotros)','you all (ustedes)'];
+const HABER = [['Present perfect','have …',['he','has','ha','hemos','habéis','han']],
+  ['Past perfect','had …',['había','habías','había','habíamos','habíais','habían']],
+  ['Future perfect','will have …',['habré','habrás','habrá','habremos','habréis','habrán']],
+  ['Conditional perfect','would have …',['habría','habrías','habría','habríamos','habríais','habrían']],
+  ['Perfect subjunctive','(that) … have …',['haya','hayas','haya','hayamos','hayáis','hayan']],
+  ['Past perfect subjunctive','(if) … had …',['hubiera','hubieras','hubiera','hubiéramos','hubierais','hubieran']]];
+const tenseName = (m,t) => (TENSE[m+'|'+t]||[t+' '+m,''])[0];
+const personName = (m,p,tag) => tag==='vos' ? 'you (vos, Latin America)' : (m==='imperative'?IMP_PERSONS:PERSONS)[p];
+// Where does this exact word sit in the table?
+function findForm(c, word){
+  const w = word.toLowerCase(), hits = [];
+  c.moods.forEach(m=>m.tenses.forEach(t=>t.cells.forEach((cell,p)=>cell.forEach(x=>{
+    if(x.f.toLowerCase()===w) hits.push({mood:m.mood, tense:t.name, p, tag:x.tag}) }))));
+  if(c.ger.toLowerCase()===w) hits.push({special:'gerund'});
+  if(c.pp.some(f=>f.toLowerCase()===w)) hits.push({special:'participle'});
+  return hits;
+}
+function hitText(h, lemma, c){
+  if(h.special==='gerund') return `gerund (-ing form): “estoy ${esc(c.ger)}” = I am …ing`;
+  if(h.special==='participle') return `past participle: “he ${esc(c.pp[0])}” = I have …; also works like an adjective`;
+  const tn = TENSE[h.mood+'|'+h.tense];
+  return `<b>${tn?tn[0]:esc(h.tense)}</b>${tn&&tn[1]?` <span class="muted">(${tn[1]})</span>`:''} · ${personName(h.mood,h.p,h.tag)}`;
+}
+// Group "Imperfect · I" + "Imperfect · he" into "Imperfect · I or he"
+function hitsText(hits, c){
+  const groups = [];
+  hits.forEach(h=>{
+    if(h.special){ groups.push({t:hitText(h,'',c)}); return }
+    const key = h.mood+'|'+h.tense, g = groups.find(x=>x.key===key);
+    if(g) g.p.push(personName(h.mood,h.p,h.tag)); else groups.push({key, h, p:[personName(h.mood,h.p,h.tag)]});
+  });
+  return groups.map(g=>{ if(g.t) return g.t;
+    const tn = TENSE[g.key];
+    return `<b>${tn?tn[0]:esc(g.h.tense)}</b>${tn&&tn[1]?` <span class="muted">(${tn[1]})</span>`:''} · ${g.p.join(' <i>or</i> ')}` }).join('<br>');
+}
+// Wiktionary's wording, when the form isn't in the table (like dímelo = di + me + lo), in plain words
+function descPlain(d){
+  const pm = d.match(/(first|second|third)(?:\/\w+)?-person (singular|plural)/i);
+  let person = '';
+  if(pm){ const n = {first:0, second:1, third:2}[pm[1].toLowerCase()] + (pm[2].toLowerCase()==='plural'?3:0); person = (/imperative/i.test(d)?IMP_PERSONS:PERSONS)[n] }
+  const tense = /imperative/i.test(d) ? (/negative/i.test(d)?'Negative command':'Command')
+    : /present subjunctive/i.test(d) ? 'Present subjunctive' : /imperfect subjunctive/i.test(d) ? 'Past subjunctive'
+    : /future subjunctive/i.test(d) ? 'Future subjunctive' : /present/i.test(d) ? 'Present' : /imperfect/i.test(d) ? 'Imperfect (past)'
+    : /preterite/i.test(d) ? 'Preterite (past)' : /future/i.test(d) ? 'Future' : /conditional/i.test(d) ? 'Conditional'
+    : /gerund/i.test(d) ? 'gerund (-ing form)' : /infinitive/i.test(d) ? 'infinitive (to …)' : /participle/i.test(d) ? 'past participle' : '';
+  const extra = (d.match(/combined with (.+)$/i)||[])[1];
+  const pron = extra ? ' + '+extra.replace(/(indirect|direct)\s+object\s+|reflexive\s+(pronoun\s+)?/gi,'').split(/\s*(?:,|\band\b)\s*/).filter(Boolean).join(' + ') : '';
+  return tense ? `<b>${tense}</b>${person?' · '+person:''}${pron}` : esc(d.replace(/\s*of [a-záéíóúüñ]+/i,''));
+}
+// The short line in the word card, filled in once the table has loaded
+async function verbSummary(word, lemmas){
+  for(const [k,L] of lemmas.entries()){
+    const el = $('#vsum'+k); if(!el) return;
+    const c = await conjugation(L.lemma); if(!$('#vsum'+k)) return;
+    const hits = c ? findForm(c, word) : [];
+    el.innerHTML = `Verb <b>${esc(L.lemma)}</b>${L.lemma===word ? ' · the infinitive (to …)'
+      : hits.length ? ' · '+hitsText(hits,c) : ' · '+descPlain(L.desc)}`;
+    if(!c) $('#vbtn'+k).hidden = true;
+  }
+}
+function verbBox(word, lemmas){
+  if(!lemmas || !lemmas.length) return '';
+  return `<div class="vbox">${lemmas.map((L,k)=>`
+    <div class="vline"><div class="vsum" id="vsum${k}">Verb <b>${esc(L.lemma)}</b> · <span class="muted">looking up…</span></div>
+      <button class="ghost small" id="vbtn${k}" onclick="openVerb(${k})">Verb forms ▾</button></div>
+    <div class="vbody" id="vbody${k}" hidden></div>`).join('')}</div>`;
+}
+function tenseTable(m, t, word, lemma){
+  const w = (word||'').toLowerCase(), key = m+'|'+t.name, tn = TENSE[key]||[t.name,''];
+  return `<div class="tense"><div class="tn">${tn[0]}${tn[1]?` <span>${tn[1]}</span>`:''}</div><table class="conj">${t.cells.map((cell,p)=>{
+    if(!cell.length) return '';
+    const main = cell.find(x=>x.tag!=='vos')||cell[0], vos = cell.find(x=>x.tag==='vos' && x!==main);
+    const hit = cell.some(x=>x.f.toLowerCase()===w);
+    return `<tr class="${hit?'me':''}"><td>${(m==='imperative'?IMP_PERSONS:PERSONS)[p]}</td><td><b class="sayable" onclick="say(this.textContent)">${esc(main.f)}</b>${vos?`<span class="vos">vos: ${esc(vos.f)}</span>`:''}</td></tr>` }).join('')}</table></div>`;
+}
+async function openVerb(k){
+  const box = $('#vbody'+k), btn = $('#vbtn'+k);
+  if(!box.hidden){ box.hidden = true; btn.textContent = 'Verb forms ▾'; $('#sheet').classList.remove('tall'); return }
+  const L = window._lemmas[k], word = window._verbWord;
+  box.hidden = false; btn.textContent = 'Verb forms ▴'; $('#sheet').classList.add('tall');
+  box.innerHTML = '<p class="muted">Loading the verb…</p>';
+  const [c, d] = await Promise.all([conjugation(L.lemma), wiktionary(L.lemma)]);
+  if(!c){ box.innerHTML = '<p class="muted">No conjugation table for this verb.</p>'; return }
+  const mean = d[0] && d[0].defs[0] ? d[0].defs[0] : '';
+  const hits = findForm(c, word).filter(h=>!h.special);
+  const seen = new Set(hits.map(h=>h.mood+'|'+h.tense));
+  const all = c.moods.flatMap(m=>m.tenses.map(t=>[m.mood,t]));
+  box.innerHTML = `
+    <div class="vhead"><b>${esc(L.lemma)}</b>${mean?` · ${esc(mean)}`:''}</div>
+    <div class="muted vnf">-ing form: <b>${esc(c.ger)}</b> · past participle: <b>${esc(c.pp[0]||'')}</b></div>
+    ${hits.length ? `<div class="lbl" style="margin:12px 0 4px">THIS WORD · ${esc(word)}</div>`
+      + all.filter(([m,t])=>seen.has(m+'|'+t.name)).map(([m,t])=>tenseTable(m,t,word)).join('') : ''}
+    <button class="ghost small" style="margin-top:10px" onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden;this.textContent=this.nextElementSibling.hidden?'All tenses ▾':'All tenses ▴'">All tenses ▾</button>
+    <div hidden>
+      ${c.moods.map(m=>`<div class="lbl mood">${m.mood.toUpperCase()}</div>${m.tenses.map(t=>tenseTable(m.mood,t,word)).join('')}`).join('')}
+      ${c.pp[0] ? `<div class="lbl mood">WITH HABER (HAVE …)</div>`+HABER.map(([n,mn,hs])=>`<div class="tense"><div class="tn">${n} <span>${mn}</span></div>
+        <table class="conj">${hs.map((h,p)=>`<tr><td>${PERSONS[p]}</td><td><b>${h} ${esc(c.pp[0])}</b></td></tr>`).join('')}</table></div>`).join('') : ''}
+    </div>`;
+}
+
+function addPending(){
+  const p = window._pending; if(!p) return;
+  if(vocab.has(p.es)){ showInBag(p.es); return }
+  vocab.add({...p, added:Date.now()});
+  const b = $('#addWord'); b.textContent = '✓ In your bag · Show'; b.classList.add('ghost');
+  checkProgress();
+}
+function closeSheet(){ $('#sheet').classList.remove('open','tall'); document.querySelectorAll('.w.sel').forEach(x=>x.classList.remove('sel')) }
+
+/* ---------- Word bag ---------- */
+let vShowEn = false, vGroup = '', vFilter = '', vFind = '';   // vGroup: '', 'type' or 'rarity'
+const vGroups = list => vGroup==='rarity'
+  ? TIER_NAMES.map(n=>[n.toUpperCase(), list.filter(v=>(rarity(v.es)||{}).name===n), 'r-'+n.toLowerCase()])
+  : [...TYPES,''].map(t=>[t?t.toUpperCase()+'S':'NO TYPE YET', list.filter(v=>(v.type||'')===t), '']);
+function vocabView(){
+  stopPlayer(); closeSheet();
+  if(!RANK) loadRanks().then(()=>{ if($('#vlist')) vocabView() });
+  const list = vocab.all().sort((a,b)=>a.es.localeCompare(b.es,'es'));
+  const shown = vFilter ? list.filter(v=>(v.type||'')===vFilter) : list;
+  const used = TYPES.filter(t=>list.some(v=>v.type===t));
+  const opts = sel => `<option value="">Type…</option>`+TYPES.map(t=>`<option ${t===sel?'selected':''}>${t}</option>`).join('');
+  const row = v => { const rr = rarity(v.es); return `<div class="vrow" data-id="${v.id}">
+      <span class="ic ${rcls(rr)}" title="${esc(v.type||'No type yet')}">${ico(v.type)}</span>
+      <input class="es-in ${rcls(rr)}" data-k="es" value="${esc(v.es)}">
+      <input class="en-in" data-k="en" value="${esc(v.en||'')}" placeholder="English…">
+      <select data-k="type">${opts(v.type)}</select>
+      <button class="del" title="Drop from bag" onclick="vocab.remove('${v.id}');checkProgress();vocabView()">✕</button>
+      <div class="vfrom" title="${esc(v.line||'')}">${rr?`<span class="${rcls(rr)}">${rr.name}</span>`:''}${rr&&v.song?' · ':''}${v.song?'from '+esc(v.song):''}${v.lemma?`${rr||v.song?' · ':''}verb <b>${esc(v.lemma)}</b>`:''}${rr||v.song||v.lemma?' · ':''}<button class="inlyr" onclick="findInSongs('${v.id}')">♪ in lyrics</button> · <button class="inlyr" onclick="say(this.closest('.vrow').querySelector('.es-in').value)">🔊 hear</button></div>
+    </div>` };
+  let body;
+  if(!shown.length) body = `<p class="muted">${list.length?'No words of this type yet.':'Your bag is empty. Tap a word in a song and loot it, or add one below.'}</p>`;
+  else if(vGroup){
+    body = vGroups(shown).map(([name,g,cls])=> g.length
+      ? `<div class="lbl grouphead ${cls}">${name} · ${g.length}</div>${g.map(row).join('')}` : '').join('');
+  } else body = shown.map(row).join('');
+  $('#app').innerHTML = `
+    <div class="top"><div class="row">
+      <button class="ghost" onclick="home()">←</button>
+      <div style="flex:1"></div>
+      <button class="ghost" onclick="printVocab()">Print</button>
+      <button onclick="vShowEn=!vShowEn;vocabView()">${vShowEn?'Hide':'Reveal'} translations</button>
+    </div></div>
+    <div class="panel">
+      <div class="lbl">WORD BAG · ${list.length}</div>
+      <div class="row" style="margin:10px 0 6px">
+        <button class="chip ${vGroup==='rarity'?'on':''}" onclick="vGroup=vGroup==='rarity'?'':'rarity';vocabView()">Group by rarity</button>
+        <button class="chip ${vGroup==='type'?'on':''}" onclick="vGroup=vGroup==='type'?'':'type';vocabView()">Group by type</button>
+        <button class="chip ${!vFilter?'on':''}" onclick="vFilter='';vocabView()">All</button>
+        ${used.map(t=>`<button class="chip ${vFilter===t?'on':''}" onclick="vFilter='${t}';vocabView()">${t}s</button>`).join('')}
+      </div>
+      <div class="vfind"><input id="vfind" placeholder="Find a word (Spanish or English)…" value="${esc(vFind)}" autocomplete="off"
+        oninput="vFind=this.value;findWord()" onkeydown="if(event.key==='Enter'){event.preventDefault();findWord(true)}"><span class="muted" id="vfindN"></span></div>
+      ${KEY()}
+      <div id="vlist" class="${vShowEn?'show-en':''}">${body}</div>
+    </div>
+    <div class="panel">
+      <div class="lbl" style="margin-bottom:8px">ADD A WORD</div>
+      <form class="addrow" onsubmit="event.preventDefault();addManual()">
+        <input id="nEs" placeholder="Spanish" autocomplete="off">
+        <input id="nEn" placeholder="English (optional)" autocomplete="off">
+        <select id="nTy">${opts('')}</select>
+        <button>Add</button>
+      </form>
+    </div>`;
+  document.querySelectorAll('.vrow [data-k]').forEach(el=>el.addEventListener('change',e=>{
+    const id = e.target.closest('.vrow').dataset.id, k = e.target.dataset.k, v = e.target.value.trim();
+    if(k==='es' && !v){ e.target.value = vocab.all().find(x=>x.id===id).es; return }
+    vocab.update(id,{[k]:v});
+    if((k==='type' && (vGroup==='type'||vFilter)) || (k==='es' && vGroup==='rarity')) vocabView();
+    else if(k==='es' || k==='type'){
+      const r = e.target.closest('.vrow'), item = vocab.all().find(x=>x.id===id), rr = rarity(item.es);
+      r.querySelector('.es-in').className = 'es-in '+rcls(rr);
+      const icEl = r.querySelector('.ic'); icEl.className = 'ic '+rcls(rr); icEl.title = item.type||'No type yet'; icEl.innerHTML = ico(item.type);
+    }
+  }));
+  if(vFind) findWord();
+}
+// accents and capitals don't matter: "cancion" finds "canción"
+const fold = t => String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+function findWord(jump){
+  const q = fold(vFind), rows = [...document.querySelectorAll('#vlist .vrow')];
+  const all = vocab.all(), byId = Object.fromEntries(all.map(v=>[v.id,v]));
+  let hits = [];
+  rows.forEach(r=>{ const v = byId[r.dataset.id];
+    const ok = !q || fold(v.es).includes(q) || fold(v.en).includes(q);
+    r.style.display = ok ? '' : 'none'; if(ok && q) hits.push(r) });
+  document.querySelectorAll('#vlist .grouphead').forEach(h=>{   // hide a group with nothing left in it
+    let n = h.nextElementSibling, any = false;
+    while(n && n.classList.contains('vrow')){ if(n.style.display!=='none') any = true; n = n.nextElementSibling }
+    h.style.display = any ? '' : 'none' });
+  // exact word first, then words that start with it
+  hits.sort((a,b)=>{ const sc = r=>{ const e = fold(byId[r.dataset.id].es); return e===q?0:e.startsWith(q)?1:2 }; return sc(a)-sc(b) });
+  const n = $('#vfindN');
+  if(n) n.textContent = !q ? '' : hits.length ? `${hits.length} found` : (vFilter && all.some(v=>fold(v.es).includes(q)) ? 'not in this type' : 'not in your bag');
+  if(jump && hits[0]){ const r = hits[0]; r.classList.remove('found'); void r.offsetWidth; r.classList.add('found');
+    r.scrollIntoView({behavior:'smooth', block:'center'}) }
+}
+// Every place a bag word appears in your saved songs (the song it was looted from first)
+function wordSpots(v){
+  const q = fold(v.es), out = [], seen = {};
+  store.songs().forEach(s=>s.lines.forEach((l,i)=>{
+    if(!l.split(/\s+/).some(t=>fold(t.replace(/^[^\p{L}]+|[^\p{L}]+$/gu,''))===q)) return;
+    const k = s.id+'|'+fold(l);                       // a chorus line counts once, with how often it comes
+    if(seen[k]) seen[k].n++; else out.push(seen[k] = {s, i, n:1});
+  }));
+  return out.sort((a,b)=>(b.s.title===v.song)-(a.s.title===v.song));
+}
+function findInSongs(id){
+  const v = vocab.all().find(x=>x.id===id), row = document.querySelector(`.vrow[data-id="${id}"]`);
+  const open = row.querySelector('.vhits'); if(open){ open.remove(); return }
+  const spots = wordSpots(v);
+  if(!spots.length){ toast(`“${esc(v.es)}” isn't in any saved song<small>${v.song?'The song it came from was deleted.':'You added it by hand.'}</small>`); return }
+  if(spots.length===1) return goLine(spots[0].s.id, spots[0].i, v.es);
+  const box = document.createElement('div'); box.className = 'vhits';
+  box.innerHTML = spots.slice(0,12).map(p=>`<button class="hit" data-s="${p.s.id}" data-i="${p.i}">${esc(p.s.lines[p.i])}${p.n>1?` <span class="muted">×${p.n}</span>`:''}<small>${esc(p.s.title)}${p.s.artist?' · '+esc(p.s.artist):''}</small></button>`).join('')
+    + (spots.length>12?`<p class="muted">…and ${spots.length-12} more</p>`:'');
+  box.querySelectorAll('button').forEach(b=>b.onclick=()=>goLine(b.dataset.s, +b.dataset.i, v.es));
+  row.appendChild(box);
+}
+let fromBag = false;
+function goLine(songId, i, es){
+  fromBag = true; openSong(songId);
+  const el = document.querySelector(`.lyric[data-i="${i}"]`); if(!el) return;
+  const q = fold(es);
+  el.querySelectorAll('.w').forEach(w=>{ if(fold(w.dataset.w)===q) w.classList.add('hit') });
+  el.classList.add('found');
+  const go = () => el.scrollIntoView({behavior:'smooth', block:'center'});
+  go(); setTimeout(go, 600);          // again once the video box has taken its space
+}
+function showInBag(es){
+  closeSheet(); vFind = es; vFilter = ''; vocabView(); findWord(true);
+}
+function addManual(){
+  const es = $('#nEs').value.trim(); if(!es) return;
+  if(vocab.has(es)){ toast('Already in your bag'); showInBag(es); return }
+  vocab.add({es, en:$('#nEn').value.trim(), type:$('#nTy').value, song:'', line:'', added:Date.now()});
+  checkProgress(); vocabView(); $('#nEs').focus();
+}
+function printVocab(){
+  const list = vocab.all().sort((a,b)=>a.es.localeCompare(b.es,'es'))
+    .filter(v=>!vFilter || (v.type||'')===vFilter);
+  if(!list.length){ alert('No words to print.'); return }
+  const table = (rows, withType) => `<table><thead><tr><th>Spanish</th><th>English</th>${withType?'<th>Type</th>':''}</tr></thead><tbody>
+    ${rows.map(v=>`<tr><td class="es">${esc(v.es)}</td><td>${vShowEn?esc(v.en||''):''}</td>${withType?`<td class="ty">${esc(v.type||'')}</td>`:''}</tr>`).join('')}
+    </tbody></table>`;
+  const body = vGroup
+    ? vGroups(list).map(([name,g])=> g.length ? `<h2>${name}</h2>${table(g, vGroup==='rarity')}` : '').join('')
+    : table(list, true);
+  $('#print').innerHTML = `<h1>My Spanish words${vFilter?' · '+vFilter+'s':''}</h1>
+    <div class="meta">${list.length} words · ${new Date().toLocaleDateString()}${vShowEn?'':' · fill in the English'}</div>${body}`;
+  window.print();
+}
+
+checkProgress();
+home();
+</script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word type icons · things vs actions</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  body{margin:0;background:#0b0e14;color:#dfe4ec;font:14px Inter,sans-serif;padding:18px}
+  .panel{border:1px solid #5e4d2c;border-radius:6px;background:linear-gradient(#151c28,#0f141d);padding:12px 14px;margin-bottom:16px;max-width:360px}
+  .lbl{font:700 11px Cinzel,serif;letter-spacing:.16em;color:#c9a55a;margin-bottom:8px}
+  .note{color:#8a93a3;font-size:12px;margin:-4px 0 10px}
+  svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+  .spark{fill:#ffe9a8;stroke:none}
+  .common{--c:#f2f2f2}.uncommon{--c:#5fd16b}.rare{--c:#4aa3ff}.epic{--c:#a87bff}.legendary{--c:#ff9d3b}.mythic{--c:#ff6a3d}
+  /* 2x2 core */
+  .core{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:stretch}
+  .core .h{font:700 10px Cinzel,serif;letter-spacing:.12em;color:#8a93a3;text-align:center;align-self:end}
+  .core .side{font:700 10px Cinzel,serif;letter-spacing:.1em;color:#8a93a3;writing-mode:vertical-rl;transform:rotate(180deg);text-align:center}
+  .cell{border:1px solid #2a3344;border-radius:6px;padding:10px 6px;text-align:center;background:#0a0d13}
+  .cell svg.i{width:34px;height:34px;color:#e9d9b0}
+  .cell b{display:block;font:600 15px Inter;margin-top:4px}
+  .cell span{display:block;font:600 17px 'Cormorant Garamond',serif;color:#c9b27a}
+  /* others */
+  .others{display:grid;grid-template-columns:1fr;gap:2px}
+  .o{display:flex;align-items:center;gap:12px;padding:6px 0;border-bottom:1px solid #232c3c}
+  .o:last-child{border-bottom:0}
+  .o svg.i{color:#e9d9b0;flex:none}
+  .o b{font-weight:500}
+  .o small{display:block;color:#8a93a3;font-size:12px}
+  .o em{margin-left:auto;font:600 16px 'Cormorant Garamond',serif;color:#c9b27a;font-style:normal;text-align:right}
+  /* bag */
+  .row{display:flex;align-items:center;gap:12px;padding:7px 0;border-bottom:1px solid #232c3c}
+  .row:last-child{border-bottom:0}
+  .slot{width:42px;height:42px;flex:none;border-radius:6px;display:grid;place-items:center;color:#e9d9b0;
+    background:radial-gradient(#1d2535,#0a0d13);border:1.5px solid var(--c);box-shadow:inset 0 0 10px rgba(0,0,0,.8),0 0 8px color-mix(in srgb,var(--c) 35%,transparent)}
+  .mythic .slot{box-shadow:inset 0 0 10px rgba(0,0,0,.8),0 0 14px rgba(255,110,40,.8)}
+  .name{font:600 20px 'Cormorant Garamond',serif;color:var(--c);line-height:1.1}
+  .mythic .name{text-shadow:0 0 10px rgba(255,110,40,.75)}
+  .sub{font-size:12px;color:#8a93a3}
+  .en{margin-left:auto;color:#cfd5df}
+  .ic{color:var(--c);display:flex}
+</style></head><body>
+
+<svg style="display:none">
+  <symbol id="chest" viewBox="0 0 24 24"><path d="M3 11V8.5A4.5 4.5 0 0 1 7.5 4h9A4.5 4.5 0 0 1 21 8.5V11"/><rect x="3" y="11" width="18" height="9" rx="1"/><path d="M3 14h18"/><rect x="10.5" y="12" width="3" height="4" rx=".6"/></symbol>
+  <symbol id="sword" viewBox="0 0 24 24"><path d="M20.5 3.5v3L10.5 16.5l-3-3L17.5 3.5z"/><path d="M5.5 12.5l6 6"/><path d="M8.5 15.5L4.5 19.5"/><circle cx="3.8" cy="20.2" r="1"/></symbol>
+  <symbol id="sparkle" viewBox="0 0 24 24"><path class="spark" d="M20 0l1.1 2.9L24 4l-2.9 1.1L20 8l-1.1-2.9L16 4l2.9-1.1z"/><path class="spark" d="M23 9l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z"/></symbol>
+  <symbol id="chest-e" viewBox="0 0 24 24"><g transform="translate(-1 2) scale(.88)"><use href="#chest"/></g><use href="#sparkle"/></symbol>
+  <symbol id="sword-e" viewBox="0 0 24 24"><g transform="translate(-1 2) scale(.88)"><use href="#sword"/></g><use href="#sparkle"/></symbol>
+  <symbol id="hood" viewBox="0 0 24 24"><path d="M12 3C8 3 6 6.5 6 10.5V14c0 1 .5 2 1.5 2.5L6 21h12l-1.5-4.5c1-.5 1.5-1.5 1.5-2.5v-3.5C18 6.5 16 3 12 3z"/><path d="M8.8 11.2c.7 2 1.7 3 3.2 3s2.5-1 3.2-3c-1-.8-2.1-1.2-3.2-1.2s-2.2.4-3.2 1.2z" fill="currentColor" fill-opacity=".35"/></symbol>
+  <symbol id="pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+  <symbol id="chain" viewBox="0 0 24 24"><path d="M10 14l-1.8 1.8a3.2 3.2 0 0 1-4.5-4.5l3-3a3.2 3.2 0 0 1 4.5 0"/><path d="M14 10l1.8-1.8a3.2 3.2 0 0 1 4.5 4.5l-3 3a3.2 3.2 0 0 1-4.5 0"/><path d="M9.5 14.5l5-5"/></symbol>
+  <symbol id="bang" viewBox="0 0 24 24"><path d="M10.2 3h3.6l-.8 12h-2z" fill="currentColor"/><circle cx="12" cy="19" r="1.8" fill="currentColor"/></symbol>
+  <symbol id="tag" viewBox="0 0 24 24"><path d="M3.5 11.5V4h7.5l9.5 9.5-7.5 7.5z"/><circle cx="7.5" cy="8" r="1.4"/></symbol>
+  <symbol id="scroll" viewBox="0 0 24 24"><path d="M7 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7"/><path d="M7 4a2 2 0 0 0-2 2v1h4M7 4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-1h4M12 9h4M12 13h4"/></symbol>
+  <symbol id="dots" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="18" cy="12" r="1.2" fill="currentColor"/></symbol>
+</svg>
+
+<div class="panel">
+  <div class="lbl">THE ONE RULE</div>
+  <div class="note">Chest = a thing · Sword = an action · ✨ = describes it</div>
+  <div class="core">
+    <div></div><div class="h">THINGS</div><div class="h">ACTIONS</div>
+    <div class="side">IS IT</div>
+    <div class="cell"><svg class="i"><use href="#chest"/></svg><b>Noun</b><span>luna · moon</span></div>
+    <div class="cell"><svg class="i"><use href="#sword"/></svg><b>Verb</b><span>cantar · to sing</span></div>
+    <div class="side">DESCRIBES IT</div>
+    <div class="cell"><svg class="i"><use href="#chest-e"/></svg><b>Adjective</b><span>brillante · bright</span></div>
+    <div class="cell"><svg class="i"><use href="#sword-e"/></svg><b>Adverb</b><span>despacio · slowly</span></div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="lbl">EVERYTHING ELSE</div>
+  <div class="others" id="others"></div>
+</div>
+
+<div class="panel">
+  <div class="lbl">IN THE BAG · A · SLOTS</div>
+  <div class="note">Icon = type · frame and name colour = rarity</div>
+  <div id="a"></div>
+</div>
+
+<div class="panel">
+  <div class="lbl">IN THE BAG · B · SMALL ICON</div>
+  <div id="b"></div>
+</div>
+
+<script>
+  const ic = (t,cls='i') => `<svg class="${cls}"><use href="#${t}"/></svg>`;
+  document.getElementById('others').innerHTML = [
+    ['hood','Pronoun','a person, without saying who','yo · tú · ella'],
+    ['pin','Preposition','where something is','en · sobre · bajo'],
+    ['chain','Conjunction','joins words together','y · pero · o'],
+    ['tag','Determiner','points at which thing','el · la · un'],
+    ['bang','Interjection','an exclamation','¡ay! · ¡olé!'],
+    ['scroll','Phrase','several words as one','a lo mejor'],
+    ['dots','Other','anything else','']
+  ].map(([t,n,d,e])=>`<div class="o">${ic(t)}<div><b>${n}</b><small>${d}</small></div><em>${e}</em></div>`).join('');
+  const items = [
+    ['corazón','heart','chest','common','Noun'],['cantar','to sing','sword','common','Verb'],
+    ['bésame','kiss me','sword','epic','Verb'],['brillante','bright','chest-e','rare','Adjective'],
+    ['despacio','slowly','sword-e','uncommon','Adverb'],['atavíos','attire','chest','mythic','Noun']];
+  const cap = s => s[0].toUpperCase()+s.slice(1);
+  document.getElementById('a').innerHTML = items.map(([es,en,t,r,T])=>
+    `<div class="row ${r}"><div class="slot">${ic(t)}</div><div><div class="name">${es}</div><div class="sub">${cap(r)} · ${T}</div></div><div class="en">${en}</div></div>`).join('');
+  document.getElementById('b').innerHTML = items.map(([es,en,t,r,T])=>
+    `<div class="row ${r}"><span class="ic">${ic(t)}</span><div class="name">${es}</div><div class="en">${en}</div></div>`).join('');
+</script>
+</body></html>
