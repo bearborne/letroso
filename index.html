@@ -377,10 +377,11 @@ const store = {
   put(song){ const l=this.songs().filter(s=>s.id!==song.id); l.unshift(song); this.save(l) },
   remove(id){ this.save(this.songs().filter(s=>s.id!==id)) }
 };
+const sameWord = (a,b) => String(a).normalize('NFC').toLowerCase()===String(b).normalize('NFC').toLowerCase();
 const vocab = {
   all(){ return JSON.parse(localStorage.getItem('letras.vocab')||'[]') },
   save(l){ localStorage.setItem('letras.vocab', JSON.stringify(l)) },
-  has(es){ return this.all().some(v=>v.es.toLowerCase()===es.toLowerCase()) },
+  has(es){ return this.all().some(v=>sameWord(v.es, es)) },
   add(v){ const l=this.all(); l.push({id:'v'+Date.now()+Math.random().toString(36).slice(2,6), ...v}); this.save(l) },
   update(id,patch){ this.save(this.all().map(v=>v.id===id?{...v,...patch}:v)) },
   remove(id){ this.save(this.all().filter(v=>v.id!==id)) }
@@ -405,8 +406,8 @@ function loadRanks(){
 }
 (window.requestIdleCallback||setTimeout)(()=>loadRanks());   // load early so the first word click isn't slow
 function rarity(w){
-  if(!RANK) return null;
-  const r = RANK.get(w.toLowerCase());
+  if(!RANK || !RANK.size) return null;   // list didn't load (e.g. page opened as a file): no rarity, rather than calling every word Unknown
+  const r = RANK.get(w.normalize('NFC').toLowerCase());   // lyrics may spell í as i + accent mark
   return r ? {name:TIERS.find(t=>r<=t[0])[1], rank:r} : {name:'Unknown', rank:null};
 }
 const rcls = r => r ? 'r-'+r.name.toLowerCase() : '';
@@ -530,7 +531,7 @@ function importSave(file){
     const list = vocab.all(); let added = 0;
     d.vocab.forEach(v=>{
       if(!v || !v.es) return;
-      const have = list.find(x=>x.es.toLowerCase()===String(v.es).toLowerCase());
+      const have = list.find(x=>sameWord(x.es, v.es));
       if(have){ ['en','type','song','line'].forEach(k=>{ if(!have[k] && v[k]) have[k]=v[k] }) }
       else { list.push({...v, id:v.id||'v'+Date.now()+Math.random().toString(36).slice(2,6)}); added++ }
     });
@@ -921,7 +922,7 @@ async function detectLangs(s){
 }
 function langName(code){ try{ return new Intl.DisplayNames(['en'],{type:'language'}).of(code) }catch{ return code } }
 function words(line){
-  return line.split(/(\s+)/).map(t=>{
+  return line.normalize('NFC').split(/(\s+)/).map(t=>{   // NFC: one character per accented letter, so "está" keeps its accent
     if(/^\s+$/.test(t)) return t;
     const clean = t.replace(/^[^\p{L}]+|[^\p{L}]+$/gu,'');
     if(clean && isEnWord(clean)) return `<span class="nes" title="English, no need to look it up">${esc(t)}</span>`;
@@ -1375,8 +1376,8 @@ document.addEventListener('click', async e=>{
     ...(lemmas.length && lemmas[0].lemma!==word ? {lemma:lemmas.map(l=>l.lemma).join(' / ')} : {})};
   const saved = vocab.has(word);
   $('#sheetBody').innerHTML = `<h3 class="${rcls(rr)}">${ico(type)}${esc(word)}${sayBtn(w.textContent.replace(/^[^\p{L}]+|[^\p{L}]+$/gu,''))}</h3>
-    <div class="ty"><span class="${rcls(rr)}">${rr.name}</span> · ${esc(type||'Word')}</div>
-    <div class="rk">${rr.rank?`#${rr.rank.toLocaleString('en-US')} most-used Spanish word`:'Not among the 200,000 most-used Spanish words'}</div>
+    <div class="ty">${rr?`<span class="${rcls(rr)}">${rr.name}</span> · `:''}${esc(type||'Word')}</div>
+    <div class="rk">${!rr?'Word list didn’t load: open the page through the local server to see how common this word is':rr.rank?`#${rr.rank.toLocaleString('en-US')} most-used Spanish word`:'Not among the 200,000 most-used Spanish words'}</div>
     <div class="quick">${esc(quick||'—')}</div>
     ${verbBox(word, lemmas)}
     ${dict.length ? dict.map(d=>`<div class="pos">${esc(d.pos.toUpperCase())}</div><ol>${d.defs.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`).join('')
@@ -1572,7 +1573,7 @@ function closeSheet(){ $('#sheet').classList.remove('open','tall'); document.que
 /* ---------- Word bag ---------- */
 let vShowEn = false, vGroup = '', vFilter = '', vFind = '';   // vGroup: '', 'type' or 'rarity'
 const vGroups = list => vGroup==='rarity'
-  ? TIER_NAMES.map(n=>[n.toUpperCase(), list.filter(v=>(rarity(v.es)||{}).name===n), 'r-'+n.toLowerCase()])
+  ? TIER_NAMES.map(n=>[n.toUpperCase(), list.filter(v=>(rarity(v.es)||{name:'Unknown'}).name===n), 'r-'+n.toLowerCase()])
   : [...TYPES,''].map(t=>[t?t.toUpperCase()+'S':'NO TYPE YET', list.filter(v=>(v.type||'')===t), '']);
 function vocabView(){
   stopPlayer(); closeSheet();
