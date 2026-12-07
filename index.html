@@ -258,23 +258,13 @@
   .htr summary{cursor:pointer;font:700 11px Cinzel,serif;letter-spacing:.14em;color:var(--gold);list-style:none}
   .htr summary::before{content:"▸ "}.htr[open] summary::before{content:"▾ "}
   .htr summary b{color:var(--gold-hi);font-weight:700}
+  .htr.ok{border-color:var(--unc)}
+  .htr.ok summary,.htr.ok summary b{color:var(--unc)}
   .htr p{margin:10px 0}
   .htInfo{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:6px;background:rgba(255,255,255,.03);font-size:13px;color:#cfd5df}
   .htInfo b{color:var(--gold-hi)}
   .htInfo ol{margin:6px 0 0;padding-left:18px}.htInfo li{margin:2px 0}
   textarea.spoil{color:transparent;text-shadow:0 0 8px rgba(200,200,200,.55);user-select:none}
-  .htHid{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:12px}
-  .pairs.spoil .pen:not(.none){filter:blur(5px);cursor:pointer;transition:filter .15s}
-  .pairs.spoil .pen.peek{filter:none}
-  .htr select{margin:10px 0 8px}
-  .pairs{max-height:340px;overflow:auto;margin-top:10px;border-top:1px solid var(--line)}
-  .pair{padding:6px 0;border-bottom:1px solid var(--line)}
-  .pair .pes{font:500 15px/1.4 Inter,sans-serif;color:var(--es)}
-  .pair .pen{font:400 14px/1.4 Inter,sans-serif;color:var(--en)}
-  .pair.warn{background:linear-gradient(90deg,rgba(255,180,60,.08),transparent 70%)}
-  .ptag{font:600 10px Inter,sans-serif;font-style:normal;letter-spacing:.04em;color:var(--soft);margin-left:8px;border:1px solid var(--line);border-radius:3px;padding:0 4px}
-  .ptag.warn{color:#ffb04a;border-color:#6a4a1a}
-  .pair .pen.none{color:var(--soft);font-style:normal;font-family:Inter;font-size:12px}
   .sheet.tall{max-height:86vh}
   .vbox{margin:10px 0 0;padding:6px 10px;border:1px solid var(--gold-dim);border-radius:6px;background:rgba(0,0,0,.18)}
   .vline{display:flex;align-items:center;gap:10px;justify-content:space-between}
@@ -323,6 +313,13 @@
   .themes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
   .themes button{display:flex;align-items:center;gap:6px;text-align:left;padding:9px 8px;font-size:12px;letter-spacing:.01em;white-space:nowrap;overflow:hidden}
   .themes button:not(.on){background:transparent;border-color:var(--line);color:var(--ink)}
+  .rank{cursor:help;border-bottom:1px dotted var(--gold-dim)}
+  .menus{position:relative}
+  .pop{position:absolute;right:0;top:calc(100% + 10px);z-index:15;width:min(380px,calc(100vw - 28px));margin:0;text-align:left}
+  /* bottom bar (inventory) */
+  .botbar{position:fixed;left:0;right:0;bottom:0;z-index:8;display:flex;justify-content:center;padding:10px 14px 14px;
+    background:linear-gradient(transparent,var(--bg) 45%);pointer-events:none}
+  .botbar button{pointer-events:auto;padding:11px 22px}
   .sw{display:flex;flex:none}.sw i{width:11px;height:11px;border-radius:50%;margin-left:-3px;border:1.5px solid rgba(0,0,0,.6)}
   /* toasts */
   #toasts{position:fixed;top:14px;left:0;right:0;z-index:20;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
@@ -519,6 +516,35 @@ const ledger = {
     return l;
   }
 };
+/* rank title for each level, 1 to 100 (past 100 you keep the last one).
+   Style borrowed from MMO honor ranks and achievement titles: soldier ranks first, then knights,
+   generals, arena titles, and "the ..." / "... of ..." titles at the top. */
+const RANKS = [
+  'Iniciado','Recluta','Batidor','Bruto','Soldado','Lacayo','Cabo','Sargento','Sargento Mayor','Guardia de Piedra',
+  'el Paciente','el Curioso','Explorador','Guardia de Sangre','Legionario','Centurión','Caballero','Caballero Teniente','Caballero Capitán','Caballero Campeón',
+  'Teniente Comandante','Comandante','Campeón','el Diligente','Maestro del Saber','Escriba de Versos','Guardián de Rimas','el Exaltado','el Perspicaz','Teniente General',
+  'Mariscal','Mariscal de Campo','General','Señor de la Guerra','Gran Señor de la Guerra','Gran Mariscal','el Buscador','Atapalabras','Bardo de los Caminos de Polvo','Embajador',
+  'el Diplomático','Campeón del Coro','Héroe de los Himnos','Defensor de los Dialectos','Maestro de Batalla','el Impávido','Vencedor','Conquistador','Justiciero','Duelista',
+  'Rival','Retador','Gladiador','Gladiador Feroz','Gladiador de Hierro','Élite','el Tenaz','Campeón de los Versos','Guardián de las Letras','Mano del Coro',
+  'Heraldo de la Canción','Gran Cruzado','la Voz Argenta','el Inquebrantable','Señor de las Baladas','Cantor de la Luz','Azote del Silencio','Domador de Verbos','Pesadilla de la Gramática','Arconte',
+  'el Inmortal','el Imperecedero','Heraldo del Alba','Cantor de Estrellas','Invocador de Tormentas','Guardián de la Llama','Nacido de la Escarcha','Cantor de la Perdición','Matadragones','Campeón del Reino',
+  'Conquistador de Versos','Vencedor del Crepúsculo','el Defensor Celestial','Almirante de la Canción','Héroe de las Eras','el Eterno','el Ascendido','Voz de los Ancestros','el Intrépido','el Legendario',
+  'Archibardo','Alto Maestro del Saber','Guardián de Todas las Canciones','el Atemporal','Cantor del Mundo','el Mítico','Primero del Reino','el Invicto','el Demente','Gran Maestro de las Lenguas'];
+// English meaning of each rank, same order (shown on mouseover)
+const RANKS_EN = [
+  'Initiate','Recruit','Scout','Grunt','Soldier','Footman','Corporal','Sergeant','Sergeant Major','Stone Guard',
+  'the Patient','the Curious','Explorer','Blood Guard','Legionnaire','Centurion','Knight','Knight-Lieutenant','Knight-Captain','Knight-Champion',
+  'Lieutenant Commander','Commander','Champion','the Diligent','Loremaster','Scribe of Verses','Keeper of Rhymes','the Exalted','the Insightful','Lieutenant General',
+  'Marshal','Field Marshal','General','Warlord','High Warlord','Grand Marshal','the Seeker','Wordbinder','Bard of the Dust Roads','Ambassador',
+  'the Diplomat','Champion of the Choir','Hero of the Hymns','Defender of the Dialects','Battlemaster','the Fearless','Victor','Conqueror','Justicar','Duelist',
+  'Rival','Challenger','Gladiator','Fierce Gladiator','Iron Gladiator','Elite','the Tenacious','Champion of the Verses','Guardian of the Lyrics','Hand of the Choir',
+  'Herald of the Song','Grand Crusader','the Silver Voice','the Unbreakable','Lord of the Ballads','Singer of the Light','Scourge of Silence','Tamer of Verbs','Nightmare of Grammar','Archon',
+  'the Immortal','the Undying','Herald of the Dawn','Singer of the Stars','Stormcaller','Guardian of the Flame','Frostborn','Singer of Doom','Dragonslayer','Champion of the Realm',
+  'Conqueror of Verses','Victor of the Twilight','the Celestial Defender','Admiral of the Song','Hero of the Ages','the Eternal','the Ascended','Voice of the Ancestors','the Daring','the Legendary',
+  'Archbard','High Loremaster','Guardian of All Songs','the Timeless','Singer of the World','the Mythic','First of the Realm','the Undefeated','the Insane','Grand Master of Tongues'];
+const rankName = lv => RANKS[Math.min(lv, RANKS.length) - 1];
+const rankEn = lv => RANKS_EN[Math.min(lv, RANKS_EN.length) - 1];
+
 function stats(){
   const l = ledger.sync();
   const lines = Object.keys(l.lines).length, quests = Object.keys(l.quests);
@@ -572,7 +598,7 @@ function checkProgress(){
     if(s.xp > seen.xp) toast(`+${s.xp-seen.xp} XP`, 'xp');
     s.quests.filter(id=>!seen.quests.includes(id)).forEach(id=>
       toast(`Quest complete!<small>${esc(s.questTitles[id])} · +${XP_QUEST} XP</small>`, 'big'));
-    if(s.level > seen.level) toast(`Level ${s.level}!<small>You feel your Spanish growing stronger.</small>`, 'big');
+    if(s.level > seen.level) toast(`Level ${s.level}!<small>New rank: ${rankName(s.level)}</small>`, 'big');
   }
   localStorage.setItem('letras.seen', JSON.stringify({xp:s.xp, level:s.level, quests:s.quests}));
   const tb = $('#songBar'); if(tb && cur){ const p = songProg(cur);
@@ -654,13 +680,33 @@ function applyTheme(id){
 }
 applyTheme(theme);
 let showThemes = false;
-const themePicker = () => !showThemes ? '' : `<div class="panel">
+const themePicker = () => !showThemes ? '' : `<div class="panel pop">
     <div class="lbl">CHANGE THEME</div>
     <div class="themes">${Object.entries(THEMES).map(([id,t])=>`
       <button class="${id===theme?'on':''}" onclick="applyTheme('${id}');home()">
         <span class="sw"><i style="background:${t.panel1};margin-left:0"></i><i style="background:${t.gold}"></i><i style="background:${t.xp2}"></i></span>${t.name}</button>`).join('')}
     </div>
   </div>`;
+let showSave = false;
+const savePanel = () => !showSave ? '' : `<div class="panel pop">
+    <div class="lbl">SAVE FILE</div>
+    <p class="muted" style="margin:8px 0 10px">Keep your word bag and XP in a file, or load them on another device. Loading adds to what's here; it never deletes.</p>
+    <div class="row">
+      <button class="ghost" onclick="exportSave()">Export save</button>
+      <button class="ghost" onclick="$('#importFile').click()">Import save</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden onchange="importSave(this.files[0]);this.value=''">
+    </div>
+  </div>`;
+
+// clicking outside an open Theme/Save popup (or pressing Esc) closes it
+function closePops(){
+  if(!(showThemes||showSave)) return;
+  showThemes = showSave = false;
+  document.querySelectorAll('.menus .pop').forEach(p=>p.remove());
+  document.querySelectorAll('.menus button.on').forEach(b=>b.classList.remove('on'));
+}
+document.addEventListener('click', e => { if((showThemes||showSave) && !e.target.closest('.menus')) closePops() });
+document.addEventListener('keydown', e => { if(e.key==='Escape') closePops() });
 
 /* ---------- Quest log (home) ---------- */
 let tab = 'search';
@@ -671,17 +717,18 @@ function home(){
   $('#app').innerHTML = `
     <div class="row" style="justify-content:space-between;margin:6px 0 16px">
       <h1>Letras</h1>
-      <div class="row">
-        <button class="ghost ${showThemes?'on':''}" onclick="showThemes=!showThemes;home()">Theme</button>
-        <button class="ghost" onclick="vocabView()">Word Bag · ${s.words}</button>
+      <div class="row menus">
+        <button class="ghost ${showThemes?'on':''}" onclick="showThemes=!showThemes;showSave=false;home()">Theme</button>
+        <button class="ghost ${showSave?'on':''}" onclick="showSave=!showSave;showThemes=false;home()">Save</button>
+        ${themePicker()}${savePanel()}
       </div>
     </div>
-    ${themePicker()}
+    <div class="botbar"><button onclick="vocabView()">Inventory</button></div>
     <div class="panel">
       <div class="hero">
         <div class="lvl">${s.level}</div>
         <div style="flex:1">
-          <div class="lbl">LEVEL ${s.level} · SPANISH ADVENTURER</div>
+          <div class="lbl">LEVEL ${s.level} · <span class="rank" title="${rankEn(s.level)}">${rankName(s.level).toUpperCase()}</span></div>
           <div class="bar gold" style="margin-top:8px"><i style="width:${100*s.into/s.need}%"></i></div>
           <div class="barT"><span>${s.into} / ${s.need} XP to level ${s.level+1}</span><span>${s.xp} XP</span></div>
         </div>
@@ -715,16 +762,7 @@ function home(){
           <button class="del" title="Abandon quest" onclick="event.stopPropagation();if(confirm('Abandon this quest? Your translations for it will be deleted, but the XP you earned stays.')){store.remove('${q.id}');checkProgress();home()}">✕</button>
           <div class="bar ${d?'gold':''}"><i style="width:${p.total?100*p.done/p.total:0}%"></i></div>
         </div>`}).join('')}
-    </div></div>` : ''}
-    <div class="panel">
-      <div class="lbl">SAVE FILE</div>
-      <p class="muted" style="margin:8px 0 10px">Keep your word bag and XP in a file, or load them on another device. Loading adds to what's here; it never deletes.</p>
-      <div class="row">
-        <button class="ghost" onclick="exportSave()">Export save</button>
-        <button class="ghost" onclick="$('#importFile').click()">Import save</button>
-        <input type="file" id="importFile" accept=".json,application/json" hidden onchange="importSave(this.files[0]);this.value=''">
-      </div>
-    </div>`;
+    </div></div>` : ''}`;
 }
 
 // Turn a YouTube video title like "Luis Fonsi - Despacito ft. Daddy Yankee (Official Video)"
@@ -833,7 +871,7 @@ function openSong(id){
   const ytSearch = 'https://www.youtube.com/results?search_query='+encodeURIComponent(cur.title+' '+(cur.artist||'')).replace(/'/g,'%27');
   $('#app').innerHTML = `
     <div class="top"><div class="row">
-      <button class="ghost" onclick="if(fromBag){fromBag=false;vocabView()}else home()">${fromBag?'← Word Bag':'←'}</button>
+      <button class="ghost" onclick="if(fromBag){fromBag=false;vocabView()}else home()">${fromBag?'← Inventory':'←'}</button>
       <div style="flex:1"></div>
       <button id="enBtn" onclick="toggleEn()">Reveal translation</button>
     </div></div>
@@ -1054,34 +1092,24 @@ async function toggleEn(){
 }
 
 /* ---------- human translation: find it, paste it, line it up ---------- */
-const HUMAN_SITES = [['LyricsTranslate','lyricstranslate.com','English'], ['Genius','genius.com','English Translation'], ['Musixmatch','musixmatch.com','English translation']];
 function humanPanel(open){
-  const h = humanLines(), names = [...new Set(h.map(srcOf))].join(', ');
-  return `<details class="panel htr" id="humanTr" ${open?'open':''}>
-    <summary>HUMAN TRANSLATION · <b>${h.length ? `${h.length} lines from ${esc(names)}` : 'none yet'}</b></summary>
+  const h = humanLines();
+  return `<details class="panel htr ${h.length?'ok':''}" id="humanTr" ${open?'open':''}>
+    <summary>HUMAN TRANSLATION · <b>${h.length ? '✓ Imported' : 'none yet'}</b></summary>
     <p class="muted">Translations made by people read better than machine ones. Lines it doesn't cover get Google's translation.</p>
     <div class="htInfo"><b>How to import a translation</b>
       <ol>
-        <li>Tap <b>Search</b>, or try the sites one by one in this order.</li>
-        <li>On the song's page, copy only the <b>English</b> lyrics.</li>
-        <li>Pick the site under <b>Pasting from</b> and paste into the box. It hides right away, so no spoilers.</li>
-        <li>Tap <b>Line it up</b>. English stays blurred: tap a line to peek if you need to check it.</li>
-        <li>Tap <b>Use this translation</b> to save.</li>
+        <li>Tap <b>Search</b>.</li>
+        <li>Pick a website and copy the <b>English</b> translation.</li>
+        <li>Paste it below.</li>
       </ol></div>
     <form class="row" onsubmit="event.preventDefault();webSearch('trWeb')">
       <input id="trWeb" value="${esc(clip(`${cur.title} ${cur.artist||''} English translation`))}" autocomplete="off">
       <button class="ghost">Search ↗</button>
     </form>
-    <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px">${HUMAN_SITES.map((x,k)=>`<button class="ghost small" onclick="webSearch('trWeb','${x[1]}')">${k+1}. ${x[0]} ↗</button>`).join('')}</div>
-    <div class="row" style="margin-top:10px;gap:8px"><span class="muted" style="white-space:nowrap">Pasting from</span>
-    <select id="htSrc" style="margin:0">${HUMAN_SITES.map(x=>`<option>${x[0]}</option>`).join('')}<option>Other</option></select></div>
     <div style="height:8px"></div>
-    <textarea id="htText" placeholder="Paste the English translation here, one line per row" oninput="htHide(this)"></textarea>
-    <div class="htHid" id="htHid" hidden><span class="muted" id="htHidN"></span><button class="ghost small" onclick="htPeek()">Show</button></div>
-    <div class="row" style="margin-top:10px;gap:8px">
-      <button onclick="lineUp()">Line it up</button>
-      ${h.length?'<button class="ghost" onclick="dropHuman()">Remove it</button>':''}
-    </div>
+    <textarea id="htText" class="spoil" placeholder="Paste the English translation here" oninput="htInput(event)"></textarea>
+    ${h.length?'<div class="row" style="margin-top:10px"><button class="ghost small" onclick="dropHuman()">Remove it</button></div>':''}
     <div id="htPreview"></div>
   </details>`;
 }
@@ -1128,13 +1156,18 @@ async function alignPaste(lines, text){
     if(i && j>1) tryMove(best[i-1][j-2] + BASE + sim(g[i-1], en[j-2]+' '+en[j-1]) - 0.08, 's');  // one Spanish = two English
     best[i][j] = b; how[i][j] = h;
   }
-  const map = {}; let i = n, j = m, extra = 0;
+  // A pairing that shares few words with Google's line is in doubt (sure = false) but kept;
+  // one that shares almost none is too different, so that line keeps Google's translation instead.
+  const SURE = 0.2, TOO_FAR = 0.1;
+  const map = {}; let i = n, j = m, extra = 0, dropped = 0;
   while(i>0 || j>0){
     const h = how[i][j];
-    if(h==='m'){ const sc = sim(g[i-1], en[j-1]); map[idx[i-1]] = {t:en[j-1], sure:sc>=0.2, kind:'match'}; i--; j-- }
+    if(h==='m'){ const sc = sim(g[i-1], en[j-1]);
+      if(sc>=TOO_FAR) map[idx[i-1]] = {t:en[j-1], sure:sc>=SURE, kind:'match'}; else dropped++; i--; j-- }
     else if(h==='j'){ const sc = sim(g[i-2]+' '+g[i-1], en[j-1]);
-      map[idx[i-2]] = {t:en[j-1], sure:sc>=0.2, kind:'match'}; map[idx[i-1]] = {t:'↑', sure:sc>=0.2, kind:'joined'}; i-=2; j-- }
-    else if(h==='s'){ const sc = sim(g[i-1], en[j-2]+' '+en[j-1]); map[idx[i-1]] = {t:en[j-2]+' / '+en[j-1], sure:sc>=0.2, kind:'match'}; i--; j-=2 }
+      if(sc>=TOO_FAR){ map[idx[i-2]] = {t:en[j-1], sure:sc>=SURE, kind:'match'}; map[idx[i-1]] = {t:'↑', sure:sc>=SURE, kind:'joined'} } else dropped++; i-=2; j-- }
+    else if(h==='s'){ const sc = sim(g[i-1], en[j-2]+' '+en[j-1]);
+      if(sc>=TOO_FAR) map[idx[i-1]] = {t:en[j-2]+' / '+en[j-1], sure:sc>=SURE, kind:'match'}; else dropped++; i--; j-=2 }
     else if(h==='gs') i--;
     else { extra++; j-- }
   }
@@ -1144,50 +1177,30 @@ async function alignPaste(lines, text){
     const first = idx.slice(0,p).find(q=>fold(lines[q])===fold(lines[k]) && map[q] && map[q].kind!=='joined');
     if(first!=null){ map[k] = {t:map[first].t, sure:true, kind:'repeat'}; repeats++ } });
   const vals = Object.values(map);
-  return {map, es:n, en:m, extra, repeats, check:vals.filter(v=>!v.sure).length, missing:n-vals.length};
+  return {map, es:n, en:m, extra, repeats, dropped, check:vals.filter(v=>!v.sure).length, missing:n-vals.length};
 }
-// Pasted English is hidden at once so the song isn't spoiled
-function htHide(t){
-  const n = cleanPaste(t.value).length, box = $('#htHid');
-  if(!n){ t.classList.remove('spoil'); box.hidden = true; return }
-  if(!t.dataset.peek) t.classList.add('spoil');
-  $('#htHidN').textContent = `Translation pasted (${n} line${n>1?'s':''})${t.classList.contains('spoil')?', hidden so it won’t spoil the song':''}.`;
-  box.hidden = false; box.querySelector('button').textContent = t.classList.contains('spoil') ? 'Show' : 'Hide';
+// Pasting lines the translation up and saves it straight away (the text stays blurred, so no spoilers).
+// Typing by hand waits until you stop for a moment.
+let htTimer = null;
+function htInput(e){
+  clearTimeout(htTimer);
+  if(!cleanPaste(e.target.value).length) return;
+  htTimer = setTimeout(importHuman, e.inputType==='insertFromPaste' ? 0 : 1500);
 }
-function htPeek(){
-  const t = $('#htText'); t.classList.toggle('spoil'); t.dataset.peek = t.classList.contains('spoil') ? '' : '1'; htHide(t);
-}
-async function lineUp(){
-  const text = $('#htText').value; if(!text.trim()){ $('#htPreview').innerHTML = '<p class="muted">Paste the English first.</p>'; return }
+async function importHuman(){
+  const text = $('#htText').value; if(!cleanPaste(text).length) return;
   $('#htPreview').innerHTML = '<p class="muted">Lining up…</p>';
   let a;
   try{ a = await alignPaste(cur.lines, text) }
-  catch{ $('#htPreview').innerHTML = '<p class="muted">Could not line it up (no connection?). Try again.</p>'; return }
-  window._align = a;
-  const bits = [`${a.es-a.missing-a.check} lines matched`];
-  if(a.check) bits.push(`<b>${a.check} to check</b>`);
-  if(a.repeats) bits.push(`${a.repeats} chorus repeat${a.repeats>1?'s':''} filled in`);
-  if(a.missing) bits.push(`${a.missing} left for Google`);
-  if(a.extra) bits.push(`${a.extra} pasted line${a.extra>1?'s':''} not used`);
-  const tag = v => v.kind==='repeat' ? '<span class="ptag">repeat</span>' : v.sure ? '' : '<span class="ptag warn">check this</span>';
-  $('#htPreview').innerHTML = `<p class="muted">${bits.join(' · ')}.${a.check?' Lines marked “check this” share few words with the machine translation, so look at them.':''}</p>
-    <div class="pairs spoil" onclick="const e=event.target.closest('.pen');if(e)e.classList.toggle('peek')">${cur.lines.map((l,i)=>{ if(!l.trim()) return ''; const v = a.map[i];
-      return `<div class="pair ${v&&!v.sure?'warn':''}"><div class="pes">${esc(l)}</div>
-      ${!v ? '<div class="pen none">no line here, Google will fill it</div>'
-        : v.kind==='joined' ? '<div class="pen none">↑ translated together with the line above</div>'
-        : `<div class="pen">${esc(v.t)}${tag(v)}</div>`}</div>` }).join('')}</div>
-    <div class="row" style="margin-top:10px"><button onclick="useHuman()">Use this translation</button></div>`;
-}
-function useHuman(){
-  const a = window._align; if(!a) return;
-  const src = $('#htSrc').value;
+  catch{ $('#htPreview').innerHTML = '<p class="muted">Could not line it up (no connection?). Paste again to retry.</p>'; return }
+  if(!Object.keys(a.map).length){ $('#htPreview').innerHTML = '<p class="muted">No lines matched. Check you copied the English translation of this song.</p>'; return }
   cur.en = cur.en || []; cur.enSrc = cur.enSrc || [];
   cur.lines.forEach((l,i)=>{
-    if(a.map[i]){ cur.en[i] = a.map[i].t; cur.enSrc[i] = src }
+    if(a.map[i]){ cur.en[i] = a.map[i].t; cur.enSrc[i] = 'pasted' }
     else if(isHuman(i)){ cur.en[i] = null; cur.enSrc[i] = null }   // an older paste's line: let Google redo it
   });
   store.put(cur); refreshHuman();
-  toast(`Translation saved<small>${Object.keys(a.map).length} lines from ${esc(src)}</small>`);
+  toast('✓ Translation imported');
 }
 function dropHuman(){
   if(!confirm('Remove the pasted translation? Google will translate those lines instead.')) return;
@@ -1674,7 +1687,7 @@ function vocabView(){
       <button onclick="vShowEn=!vShowEn;vocabView()">${vShowEn?'Hide':'Reveal'} translations</button>
     </div></div>
     <div class="panel">
-      <div class="lbl">WORD BAG · ${list.length}</div>
+      <div class="lbl">INVENTORY · ${list.length}</div>
       <div class="ctl">
         <span class="grp"><span class="k">Group</span>
           <button class="chip ${vGroup==='rarity'?'on':''}" onclick="vGroup=vGroup==='rarity'?'':'rarity';vocabView()">Rarity</button>
