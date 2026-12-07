@@ -824,7 +824,7 @@ function ytGuess(title, channel){
   return {artist, song, queries:[...new Set([artist?artist+' '+song:'', artist&&bare!==song?artist+' '+bare:'', song, bare, t].filter(Boolean))]};
 }
 /* ---------- Links from other music apps ---------- */
-const MUSIC_RX = /open\.spotify\.com|spotify\.link|music\.apple\.com|itunes\.apple\.com|soundcloud\.com|deezer\.com|deezer\.page\.link|tidal\.com|music\.amazon|song\.link|album\.link|odesli\.co/i;
+const MUSIC_RX = /open\.spotify\.com|spotify\.link|music\.apple\.com|itunes\.apple\.com|soundcloud\.com|deezer\.com|deezer\.page\.link|tidal\.com|music\.amazon/i;
 const getJson = (u, ms=7000) => { const c = new AbortController(), t = setTimeout(()=>c.abort(), ms);
   return fetch(u, {signal:c.signal}).then(r=>{ if(!r.ok) throw 0; return r.json() }).finally(()=>clearTimeout(t)) };
 function jsonp(u, ms=7000){
@@ -838,19 +838,11 @@ function jsonp(u, ms=7000){
     document.head.appendChild(s);
   });
 }
-// Returns {song, artist, yt, from} or null. Tries song.link first (it knows the YouTube video), then the app's own preview.
+// Returns {song, artist, from} or null, read from the music app's own link preview
 async function musicLink(url){
   url = url.trim().split(/\s/)[0];
   const from = /spotify/i.test(url) ? 'Spotify' : /apple/i.test(url) ? 'Apple Music' : /soundcloud/i.test(url) ? 'SoundCloud'
     : /deezer/i.test(url) ? 'Deezer' : /tidal/i.test(url) ? 'Tidal' : /amazon/i.test(url) ? 'Amazon Music' : 'Music';
-  let out = null;
-  try{
-    const o = await getJson('https://api.song-link.io/v1-alpha.1/links?url='+encodeURIComponent(url));
-    const e = o.entitiesByUniqueId?.[o.entityUniqueId] || {}, L = o.linksByPlatform || {};
-    const yt = ytId(L.youtube?.url || L.youtubeMusic?.url || '');
-    if(e.title) out = {song:e.title, artist:e.artistName||'', yt, from};
-  }catch{}
-  if(out) return out;
   try{
     if(from==='Spotify'){
       const o = await getJson('https://open.spotify.com/oembed?url='+encodeURIComponent(url));
@@ -876,6 +868,50 @@ async function musicLink(url){
   }catch{}
   return null;
 }
+/* ---------- Find the YouTube video by itself (Invidious: free YouTube mirrors, no key) ---------- */
+const BAD_RX = /\b(cover|live|en vivo|karaoke|sped ?up|slowed|reverb|nightcore|8d|instrumental|remix|acapella|reaction|tutorial|lesson|piano|guitar|letra|lyrics?)\b/i;
+let invList = null;
+async function invMirrors(){
+  if(!invList) try{
+    invList = (await getJson('https://api.invidious.io/instances.json?sort_by=health'))
+      .filter(i=>i[1] && i[1].api && i[1].type==='https').map(i=>i[1].uri);
+  }catch{ return [] }
+  return invList;
+}
+// Returns a video id, 'none' (searched, nothing fits) or null (no mirror answered)
+async function findVideo(title, artist, dur){
+  const name = songName(title), a1 = (artist||'').split(/,|&| feat\.?| ft\.?| x /i)[0].trim();
+  const q = [name, artist].filter(Boolean).join(' ');
+  for(const base of (await invMirrors()).slice(0,4)){
+    let list; try{ list = await getJson(base+'/api/v1/search?type=video&q='+encodeURIComponent(q), 6000) }catch{ continue }
+    if(!Array.isArray(list)) continue;
+    const best = list.filter(v=>v.type==='video' && v.videoId && v.lengthSeconds>0).map(v=>{
+      let s = 0;
+      if(dur){ const d = Math.abs(v.lengthSeconds-dur); s += d<=3 ? 50 : d<=8 ? 30 : d<=20 ? 10 : -40 }   // same length = same recording
+      if(/ - topic$/i.test(v.author||'')) s += 25;                                                    // plain album audio
+      if(a1 && norm(v.author||'').includes(norm(a1))) s += 15;
+      s += norm(v.title).includes(norm(name)) ? 20 : -20;
+      if(BAD_RX.test(v.title) && !BAD_RX.test(title)) s -= 60;                                       // covers, live, sped up…
+      return {id:v.videoId, s};
+    }).sort((x,y)=>y.s-x.s)[0];
+    return best && best.s >= 30 ? best.id : 'none';
+  }
+  return null;
+}
+async function autoVideo(song){
+  if(song.ytTried) return;                          // looked before and found nothing that fits
+  $('#ytMsg').textContent = 'Looking for the video on YouTube…';
+  const id = await findVideo(song.title, song.artist, song.duration);
+  if(cur!==song || !$('#ytMsg')) return;           // you left this song meanwhile
+  if(id && id!=='none'){
+    loadVideo(id);
+    $('#ytMsg').textContent = 'Found the video by itself. Wrong one? Paste another YouTube link above.';
+  } else {
+    if(id==='none'){ song.ytTried = true; store.put(song) }
+    $('#ytMsg').textContent = id ? 'Couldn\'t find a matching video. Use “Find it on YouTube” and paste the link here.'
+                                 : 'The YouTube search is down right now. Use “Find it on YouTube” and paste the link here.';
+  }
+}
 async function search(){
   const q = $('#q').value.trim(); if(!q) return;
   $('#hits').innerHTML = '<p class="muted">Searching…</p>';
@@ -891,12 +927,9 @@ async function search(){
     if(!ml || !ml.song){ $('#hits').innerHTML = '<p class="muted">Could not read that link. Try a YouTube link, or type the song and artist.</p>'; return }
     queries = [[ml.song, ml.artist].filter(Boolean).join(' '), ml.song].filter((x,i,a)=>a.indexOf(x)===i);
     guess = {song:ml.song, artist:ml.artist||''};
-    window._ytPick = ml.yt||null;
-    window._ytKeep = ml.yt ? {vid:ml.yt, song:ml.song, artist:ml.artist||'', q:queries[0]} : null;
+    window._ytPick = null; window._ytKeep = null;
     $('#q').value = queries[0];
-    note = `<p class="muted ytfound">${esc(ml.from)} link · searched for <b>${esc(queries[0])}</b>. `
-      + (ml.yt ? 'Found it on YouTube too, so the video will be linked to the song you pick.'
-               : 'No YouTube match found. After you pick the song, use “Find it on YouTube”.') + '</p>';
+    note = `<p class="muted ytfound">${esc(ml.from)} link · searched for <b>${esc(queries[0])}</b>. Pick the song and the app will look for its video on YouTube.</p>`;
   }
   if(vid){
     try{
@@ -1076,7 +1109,7 @@ function openSong(id){
   document.querySelectorAll('.mine').forEach(inp=>inp.addEventListener('change',mineChanged));
   window.scrollTo(0,0);
   detectLangs(cur);
-  if(cur.yt) loadVideo(cur.yt);
+  if(cur.yt) loadVideo(cur.yt); else autoVideo(cur);
   if(cur.times===undefined && cur.id[0]==='l'){
     const song = cur;
     fetch('https://lrclib.net/api/get/'+cur.id.slice(1)).then(r=>r.json()).then(h=>{
