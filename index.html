@@ -344,7 +344,8 @@
   .themes button{display:flex;align-items:center;gap:6px;text-align:left;padding:9px 8px;font-size:12px;letter-spacing:.01em;white-space:nowrap;overflow:hidden}
   .themes button:not(.on){background:transparent;border-color:var(--line);color:var(--ink)}
   .rank{cursor:help;border-bottom:1px dotted var(--gold-dim)}
-  .menus{position:relative}
+  .top{position:relative}.menus{position:static}
+  @media (max-width:420px){.menus button{padding:8px 9px}}
   .pop{position:absolute;right:0;top:calc(100% + 10px);z-index:15;width:min(380px,calc(100vw - 28px));margin:0;text-align:left}
   /* bottom bar (inventory) */
   .botbar{position:fixed;left:0;right:0;bottom:0;z-index:8;display:flex;justify-content:center;padding:10px 14px 14px;
@@ -504,7 +505,12 @@ const songName = s => {
 /* ---------- XP, levels, quests ---------- */
 // XP is worked out from what you've done, so deleting things takes it back
 const XP_LINE = 10, XP_WORD = 5, XP_QUEST = 100;
-const xpFor = L => 50*L*(L-1);              // level 2 = 100, 3 = 300, 4 = 600, 5 = 1000…
+// Each level costs 10% more than the one before (40, 44, 48…) until a level would cost 500.
+// That level costs exactly 500, and every level after it costs 10 more (510, 520, 530…).
+const XP_CAP_LEVEL = Math.ceil(Math.log(500/40) / Math.log(1.1)) + 1;   // first level that hits 500
+const xpStep = L => L < XP_CAP_LEVEL ? Math.round(40 * 1.1 ** (L-1))   // XP to go from level L to L+1
+                                     : 500 + 10*(L - XP_CAP_LEVEL);
+const xpFor = L => { let t = 0; for(let i = 1; i < L; i++) t += xpStep(i); return t };  // total XP to reach level L
 // Lines that aren't Spanish (English, "oh oh oh", "yeah") don't need translating.
 // Words both languages share (no, me, a, come…) count for neither side.
 const plain = t => String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[’']/g,'');
@@ -604,6 +610,8 @@ function stats(){
   return {xp, level, lines, words, quests, questTitles:l.quests,
     into:xp-xpFor(level), need:xpFor(level+1)-xpFor(level)};
 }
+
+localStorage.removeItem('letras.testxp');   // clear leftover XP from the old Test panel
 
 /* ---------- save file (export / import) ---------- */
 function exportSave(){
@@ -768,7 +776,7 @@ function closePops(){
   document.querySelectorAll('.menus .pop').forEach(p=>p.remove());
   document.querySelectorAll('.menus button.on').forEach(b=>b.classList.remove('on'));
 }
-document.addEventListener('click', e => { if((showThemes||showSave) && !e.target.closest('.menus')) closePops() });
+document.addEventListener('click', e => { if((showThemes||showSave) && !e.target.closest('.menus') && !e.target.closest('.toast')) closePops() });
 document.addEventListener('keydown', e => { if(e.key==='Escape') closePops() });
 
 /* ---------- Quest log (home) ---------- */
@@ -778,7 +786,7 @@ function home(){
   stopPlayer(); closeSheet();
   const saved = store.songs(), s = stats();
   $('#app').innerHTML = `
-    <div class="row" style="justify-content:space-between;margin:6px 0 16px">
+    <div class="row top" style="justify-content:space-between;margin:6px 0 16px">
       <h1>Letras</h1>
       <div class="row menus">
         <button class="ghost ${showThemes?'on':''}" onclick="showThemes=!showThemes;showSave=false;home()">Theme</button>
