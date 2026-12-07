@@ -107,9 +107,23 @@
   /* song view */
   .top{position:sticky;top:0;z-index:5;padding:10px 0;margin-bottom:12px;
     background:linear-gradient(var(--bg) 80%,transparent)}
-  .lyric{padding:9px 0 9px 10px;margin-left:-12px;border-left:2px solid transparent;border-bottom:1px solid var(--line);transition:border-color .2s,background .2s}
-  .lyric:last-child{border-bottom:0}
-  .es{font:500 19px/1.45 Inter,sans-serif;color:var(--es)}
+  #qPlay[hidden]{display:none}
+  .qHead{flex:1;min-width:0;display:flex;align-items:baseline;justify-content:center;gap:8px;padding:8px 10px}
+  .qT{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .qP{font:500 12px Inter,sans-serif;color:var(--soft);letter-spacing:0}
+  .qCar{font-size:11px;transition:transform .25s}
+  .qHead.on .qCar{transform:rotate(180deg)}
+  .drawer{max-height:0;overflow:hidden;opacity:0;transition:max-height .3s ease,opacity .25s}
+  .drawer.open{max-height:calc(100vh - 70px);overflow-y:auto;opacity:1;background:var(--bg);box-shadow:0 14px 20px -10px rgba(0,0,0,.8)}
+  .drawerIn{padding:14px 6px 2px}
+  .lyric{padding:7px 12px 8px;margin:0 0 6px;border:1px solid var(--line);border-left:2px solid var(--line);border-radius:5px;background:rgba(0,0,0,.2);transition:border-color .2s,background .2s}
+  .lhead{display:flex;align-items:baseline;gap:10px}
+  .lhead .es{flex:1;min-width:0}
+  .ltag{font:700 10px Cinzel,serif;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);white-space:nowrap}
+  .lsub{display:flex;align-items:baseline;gap:10px;margin-top:3px;padding-top:4px;border-top:1px solid var(--line);font-size:14px}
+  .lsub>:first-child{flex:1;min-width:0}
+  .lsub a{font-size:12px;color:var(--gold);white-space:nowrap}
+  .es{font:500 18px/1.4 Inter,sans-serif;color:var(--es)}
   .lyric.now{border-left-color:var(--now);background:linear-gradient(90deg,var(--nowbg),transparent 70%)}
   .lyric.now .es{color:#fff;text-shadow:0 0 14px var(--nowglow)}
   .lyric.next .es{color:var(--gold-hi)}
@@ -117,8 +131,10 @@
   .w:hover{background:rgba(201,165,90,.15)}
   .nes{opacity:.6;font-style:italic}
   .lyric.notes .es{opacity:.6;font-style:italic}
-  .nesNote{font-size:12px;margin-top:2px;display:flex;align-items:baseline;gap:8px}
-  .nesNote a{color:var(--gold);margin-left:auto;white-space:nowrap}
+  .lyric.rep:not(.now) .es{opacity:.55}
+  .repEn{display:block;color:var(--unc);opacity:.75}
+  .repEn i{color:var(--soft)}
+  .repTag{color:var(--gold)}
   .syncBtns{display:flex;width:100%;border:1px solid var(--gold-dim);border-radius:5px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.5)}
   .syncBtns button{flex:1;white-space:nowrap;font-size:13px;padding:9px 4px;border:0;border-radius:0;box-shadow:none}
   .syncBtns button+button{border-left:1px solid var(--gold-dim)}
@@ -127,14 +143,16 @@
   .ytOpen{display:flex;color:var(--gold-hi);opacity:.85}
   .ytOpen:hover{opacity:1}
   .ytOpen svg{width:16px;height:16px;fill:currentColor}
-  .gEn{color:var(--en);font-size:15px;margin-top:2px}
+  .gEn{color:var(--en)}
   .w.sel{background:var(--gold);color:#0b0e14;text-shadow:none}
-  .mine{margin-top:6px;font-size:14px;padding:7px 11px}
-  .mine.done{color:var(--unc);border-color:#1f4a28;background:#08130b}
-  .en{margin-top:5px;color:var(--en);font:400 15px/1.45 Inter,sans-serif;display:none}
+  .mine{display:block;margin-top:2px;font-size:14px;padding:3px 0;background:transparent;border:0;border-bottom:1px dashed var(--input-b);border-radius:0}
+  .mine:focus{border-bottom:1px solid var(--gold);box-shadow:none}
+  .mine.done{color:var(--unc);border-bottom-color:transparent}
+  .mine::placeholder{font-style:italic}
+  .en{margin-top:5px;padding-top:4px;border-top:1px solid var(--line);color:var(--en);font:400 14px/1.45 Inter,sans-serif;display:none}
+  .en:empty{display:none!important}
   .show-en .en{display:block}
-  .en::before{content:"→ ";color:var(--gold)}
-  .gap{height:16px;border-bottom:1px solid var(--line)}
+  .gap{height:10px}
   .yt{position:relative;aspect-ratio:16/9;border-radius:4px;overflow:hidden;margin-bottom:10px;background:#000;border:1px solid var(--gold-dim)}
   .yt:not(.show){position:absolute;width:2px;height:2px;opacity:.01;pointer-events:none;border:0;margin:0}
   .pbar{display:flex;align-items:center;gap:8px;margin-bottom:10px;padding:6px 8px;border:1px solid var(--gold-dim);border-radius:6px;background:linear-gradient(var(--ghost1),var(--ghost2))}
@@ -496,7 +514,18 @@ function langOf(s,i){
   if(d.l==='es' || /[ñ¿¡]/i.test(s.lines[i])) return '';
   return (d.c>=0.95 || (d.c>=0.8 && tokens(s.lines[i]).length>=3)) ? d.l : '';
 }
-const needs = (s,i) => !!s.lines[i].trim() && ((s.isEs||{})[i] || !(notEs(s.lines[i]) || langOf(s,i)));
+const needsAny = (s,i) => !!s.lines[i].trim() && ((s.isEs||{})[i] || !(notEs(s.lines[i]) || langOf(s,i)));
+// A repeated line (a chorus) points back to its first time, so you translate it once
+const REP = new WeakMap();
+const repeatOf = (s,i) => {
+  const sig = JSON.stringify(s.isEs||{}) + Object.keys(s.lang||{}).length;   // redo when lines are marked Spanish or languages arrive
+  let c = REP.get(s.lines), m = c && c.sig===sig && c.m;
+  if(!m){ m = {}; const first = Object.create(null);
+    s.lines.forEach((l,j)=>{ const k = plain(l).replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+      if(!k || !needsAny(s,j)) return; if(k in first) m[j] = first[k]; else first[k] = j });
+    REP.set(s.lines, {sig, m}) }
+  return i in m ? m[i] : -1 };
+const needs = (s,i) => needsAny(s,i) && repeatOf(s,i) < 0;
 const songDone = s => { const n = s.lines.filter((l,i)=>needs(s,i)).length;
   return n>0 && s.lines.every((l,i)=>!needs(s,i) || s.mine[i]) };
 const songProg = s => { const idx = s.lines.map((l,i)=>needs(s,i)?i:-1).filter(i=>i>=0);
@@ -602,8 +631,17 @@ function checkProgress(){
   }
   localStorage.setItem('letras.seen', JSON.stringify({xp:s.xp, level:s.level, quests:s.quests}));
   const tb = $('#songBar'); if(tb && cur){ const p = songProg(cur);
-    tb.style.width = (p.total?100*p.done/p.total:0)+'%'; $('#songBarT').textContent = `${p.done} / ${p.total} lines translated` }
+    tb.style.width = (p.total?100*p.done/p.total:0)+'%'; $('#songBarT').textContent = `${p.done} / ${p.total} lines translated`;
+    $('#qProg').textContent = `${p.done}/${p.total}` }
 }
+// The song header, player and human translation slide down from the top; closed, the lyrics get the whole screen
+function toggleTools(force){
+  const d = $('#tools'); if(!d) return;
+  const open = force ?? !d.classList.contains('open');
+  d.classList.toggle('open', open); d.inert = !open;
+  $('#qHead').setAttribute('aria-expanded', open); $('#qHead').classList.toggle('on', open);
+}
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' && $('#tools.open')) toggleTools(false) });
 function toast(html, kind){
   const t = document.createElement('div'); t.className = 'toast '+(kind||''); t.innerHTML = html;
   $('#toasts').appendChild(t);
@@ -872,9 +910,12 @@ function openSong(id){
   $('#app').innerHTML = `
     <div class="top"><div class="row">
       <button class="ghost" onclick="if(fromBag){fromBag=false;vocabView()}else home()">${fromBag?'← Inventory':'←'}</button>
-      <div style="flex:1"></div>
+      <button class="pb" id="qPlay" title="Play" onclick="pbToggle()" hidden>${IC.play}</button>
+      <button class="ghost qHead" id="qHead" onclick="toggleTools()" aria-expanded="false" title="Song, player and settings">
+        <span class="qT">${esc(songName(cur.title))}</span><span class="qP" id="qProg">${p.done}/${p.total}</span><span class="qCar">▾</span></button>
       <button id="enBtn" onclick="toggleEn()">Reveal translation</button>
-    </div></div>
+    </div>
+    <div class="drawer" id="tools" inert><div class="drawerIn">
     <div class="panel">
       <div class="lbl">QUEST</div>
       <h2>${esc(songName(cur.title))}</h2>
@@ -925,6 +966,7 @@ function openSong(id){
       </div>
     </div>
     ${humanPanel()}
+    </div></div></div>
     <div class="panel" id="lyrics"><div class="ensum" id="enSum">${enSummary()}</div>${cur.lines.map((l,i)=>lyricHtml(i)).join('')}</div>`;
   document.querySelectorAll('.mine').forEach(inp=>inp.addEventListener('change',mineChanged));
   window.scrollTo(0,0);
@@ -942,18 +984,23 @@ function lyricHtml(i){
   const l = cur.lines[i], lang = langOf(cur,i);
   if(!l.trim()) return `<div class="gap"></div>`;
   const gEn = lang && lang!=='en' && cur.lang[plain(l)].en;   // a third language gets Google's English
-  if(!needs(cur,i)) return `<div class="lyric notes" data-i="${i}"><div class="es">${esc(l)}</div>
-    ${gEn ? `<div class="gEn">${esc(gEn)} <span class="src">Google</span></div>` : ''}
-    <div class="muted nesNote">${gEn ? 'Translated from '+esc(langName(lang)) : 'Not Spanish'+(lang?' ('+esc(langName(lang))+')':'')+', nothing to translate'}<a href="#" onclick="event.preventDefault();markEs(${i})">It is Spanish</a></div></div>`;
+  const r = repeatOf(cur,i);
+  if(r >= 0) return `<div class="lyric rep" data-i="${i}"><div class="es">${words(l)}</div>
+    <div class="lsub repEn" data-of="${r}">${repText(r)}</div></div>`;
+  if(!needs(cur,i)) return `<div class="lyric notes" data-i="${i}">
+    <div class="lhead"><div class="es">${esc(l)}</div><span class="ltag">${lang ? esc(langName(lang)) : 'Not Spanish'}</span></div>
+    <div class="lsub">${gEn ? `<span class="gEn" title="Google's translation">${esc(gEn)}</span>` : '<span class="muted">Nothing to translate</span>'}<a href="#" onclick="event.preventDefault();markEs(${i})">It's Spanish</a></div></div>`;
   return `<div class="lyric" data-i="${i}"><div class="es">${words(l)}</div>
     <input class="mine ${cur.mine[i]?'done':''}" data-i="${i}" placeholder="Your translation…" value="${esc(cur.mine[i]||'')}">
     <div class="en" id="en${i}">${enHtml(i)}</div></div>`;
 }
+const repText = r => `<span class="repTag">↻</span> ${cur.mine[r] ? esc(cur.mine[r]) : '<i>Repeat of an earlier line</i>'}`;
 function mineChanged(e){
   const i=e.target.dataset.i, v=e.target.value.trim();
   if(v) cur.mine[i]=v; else delete cur.mine[i];
   e.target.classList.toggle('done',!!v); store.put(cur); checkProgress();
   const el = $('#en'+i); if(el) el.innerHTML = enHtml(i); fillCmp();
+  document.querySelectorAll(`.repEn[data-of="${i}"]`).forEach(x=>x.innerHTML = repText(i));
 }
 function redrawLine(i){                      // swap one line in place, so the video and scroll stay put
   const old = document.querySelector(`.lyric[data-i="${i}"]`); if(!old) return;
@@ -1296,7 +1343,7 @@ function pbPaint(){
   if(!player || !player.getDuration || !$('#pbar')) return;
   const d = player.getDuration()||0, t = player.getCurrentTime()||0;
   if(!pbDrag){ $('#pbSeek').value = d ? Math.round(1000*t/d) : 0; $('#pbTime').textContent = `${mmss(t)} / ${mmss(d)}` }
-  const on = playing(); $('#pbPlay').innerHTML = on ? IC.pause : IC.play; $('#pbPlay').title = on ? 'Pause' : 'Play';
+  const on = playing(); ['#pbPlay','#qPlay'].forEach(s=>{ $(s).innerHTML = on ? IC.pause : IC.play; $(s).title = on ? 'Pause' : 'Play' });
   const mu = player.isMuted && player.isMuted(), vo = player.getVolume ? player.getVolume() : 100;
   $('#pbMute').innerHTML = $('#popMute').innerHTML = mu || !vo ? IC.mute : IC.vol; $('#popMute').title = mu ? 'Unmute' : 'Mute';
   if(document.activeElement !== $('#pbVol')){ $('#pbVol').value = mu ? 0 : vo; $('#pbVolN').textContent = mu ? 0 : vo }
@@ -1313,13 +1360,20 @@ async function loadVideo(input){
   if(cur!==song || !$('#ytWrap')) return;          // you left this song while the player was loading
   if(player){ if(player.loadVideoById) player.loadVideoById(id); else pendingVid = id; return }
   $('#ytWrap').hidden = false; $('#pbar').hidden = false; $('#ytFind').hidden = true;
-  player = new YT.Player('yt', {videoId:id, playerVars:{playsinline:1, rel:0},
+  // YouTube refuses to play (error 153) unless it is told which site the player is on,
+  // so build the frame ourselves and make sure it sends the site's address
+  if(location.protocol==='file:') $('#ytMsg').textContent = 'YouTube can\'t play videos in a page opened as a file. Open Letras from its web address instead.';
+  const org = /^https?:/.test(location.origin) ? '&origin='+encodeURIComponent(location.origin) : '';
+  $('#yt').outerHTML = `<iframe id="yt" src="https://www.youtube.com/embed/${id}?enablejsapi=1&playsinline=1&rel=0${org}"
+    referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+  player = new YT.Player('yt', {
     events:{
-      onReady: ()=>{ if(pendingVid){ player.loadVideoById(pendingVid); pendingVid = null } syncInfo(); pbPaint(); $('#ytReady').hidden = false },
+      onReady: ()=>{ if(pendingVid){ player.loadVideoById(pendingVid); pendingVid = null } syncInfo(); pbPaint(); $('#ytReady').hidden = false; $('#qPlay').hidden = false },
       onStateChange: e=>{ pbPaint();
         if(e.data===1 && needTap){ needTap = false; $('#ytWrap').classList.remove('show'); $('#pbHelp').hidden = true } },
       onError: e=>{ $('#ytReady').hidden = true; $('#ytMsg').textContent = (e.data===101||e.data===150)
         ? 'This video won\'t play outside YouTube. Try another upload of the song, like a lyric video.'
+        : e.data===153 ? 'YouTube didn\'t get this site\'s address, so it won\'t play here. Reload the page and try again.'
         : 'This video can\'t be played. Try another link.' }
     }});
   $('#syncRow').hidden = false;
