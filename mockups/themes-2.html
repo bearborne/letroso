@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Letras – new theme options</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600&family=Marcellus&family=Alegreya:ital,wght@1,400&display=swap" rel="stylesheet">
+<style>
+  body{margin:0;background:#1a1a1a;color:#ddd;font:14px Inter,sans-serif;padding:20px}
+  h1{font:600 18px Inter;margin:0 0 4px} p.sub{margin:0 0 18px;color:#999}
+  h2{font:600 13px Inter;letter-spacing:.12em;text-transform:uppercase;color:#aaa;margin:26px 0 10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px}
+  .card{background:radial-gradient(ellipse at 20% 0%,var(--glow1),transparent 60%),radial-gradient(ellipse at 100% 100%,var(--glow2),transparent 60%),var(--bg);
+    border-radius:12px;padding:14px;color:var(--ink);border:1px solid var(--line)}
+  .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+  .cz{font:700 17px Cinzel,serif;color:var(--gold-hi);letter-spacing:.03em}
+  .tag{font-size:11px;color:var(--soft)}
+  .panel{background:linear-gradient(var(--panel1),var(--panel2));border:1px solid var(--line);border-radius:8px;padding:10px}
+  .lyric{border-left:3px solid transparent;padding:6px 8px;margin:2px 0;border-radius:3px}
+  .lyric.now{border-left-color:var(--now);background:linear-gradient(90deg,var(--nowbg),transparent 70%)}
+  .es{font:400 17px/1.3 Marcellus,serif;color:var(--es)} .now .es{color:var(--gold-hi)}
+  .en{margin-top:3px;font:italic 400 14px Alegreya,serif;color:var(--en)}
+  .hit{color:var(--now);text-decoration:underline;text-underline-offset:3px}
+  .xp{height:8px;border-radius:5px;background:var(--input);border:1px solid var(--input-b);margin:12px 0 4px;overflow:hidden}
+  .xp i{display:block;height:100%;width:62%;background:linear-gradient(90deg,var(--xp1),var(--xp2));box-shadow:0 0 10px var(--xpglow)}
+  .row{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;align-items:center}
+  button{font:600 12px Inter;padding:7px 12px;border-radius:6px;cursor:pointer}
+  .b1{background:linear-gradient(var(--btn1),var(--btn2));color:var(--btn-ink);border:1px solid var(--gold)}
+  .b2{background:linear-gradient(var(--ghost1),var(--ghost2));color:var(--ink);border:1px solid var(--line)}
+  input{flex:1;min-width:80px;background:var(--input);border:1px solid var(--input-b);color:var(--ink);border-radius:6px;padding:7px 8px;font:13px Inter}
+  .tip{margin-top:10px;background:linear-gradient(var(--tip1),var(--tip2));border:1px solid var(--gold-dim);border-radius:6px;padding:8px 10px;font-size:12px}
+  .tip b{font:700 13px Cinzel,serif;color:var(--leg)} .tip .s{color:var(--soft)}
+  .rar{display:flex;gap:8px;margin-top:8px;font-size:11px;font-weight:600}
+  .sw{display:flex;margin-top:10px;border-radius:4px;overflow:hidden;height:10px}
+  .sw span{flex:1}
+</style></head><body>
+<h1>Letras – new theme options</h1>
+<p class="sub">These are the themes in the app right now. Each card is a mini lyrics screen. Pick the ones you like by name (you can pick several — they become extra choices in the Theme menu).</p>
+<div id="out"></div>
+<script>
+(async()=>{
+const src = await (await fetch('../index.html')).text();
+const THEMES = new Function('return '+src.match(/const THEMES = (\{[\s\S]*?\n\});/)[1])();
+const GROUPS = {'Live themes from the app': Object.fromEntries(Object.entries(THEMES).map(([k,t])=>[k,{...t,btnInk:t.goldHi,note:''}]))};
+const cssVar = k => '--'+k.replace(/[A-Z]/g, m=>'-'+m.toLowerCase());
+let html='';
+for(const [g,list] of Object.entries(GROUPS)){
+  html+=`<h2>${g}</h2><div class="grid">`;
+  for(const [id,t] of Object.entries(list)){
+        const vars = Object.entries(t).filter(([k])=>!['name','note','light'].includes(k)).map(([k,v])=>`${cssVar(k)}:${v}`).join(';');
+    html+=`<div class="card" style="${vars}">
+      <div class="top"><span class="cz">${t.name}</span><span class="tag">${t.note}</span></div>
+      <div class="panel">
+        <div class="lyric"><div class="es">Bajo la luna llena</div><div class="en">Under the full moon</div></div>
+        <div class="lyric now"><div class="es">yo te sigo <span class="hit">esperando</span></div><div class="en">I keep on waiting for you</div></div>
+        <div class="xp"><i></i></div><div class="tag">Level 7 · 620 / 1000 XP</div>
+        <div class="row"><input placeholder="Search a song…"><button class="b1">Play</button><button class="b2">Theme</button></div>
+        <div class="tip"><b>esperando</b> <span class="s">· verb · legendary</span><div>waiting, hoping</div></div>
+        <div class="rar"><span style="color:var(--poor)">Poor</span><span style="color:var(--unc)">Uncommon</span><span style="color:var(--rare)">Rare</span><span style="color:var(--epic)">Epic</span><span style="color:var(--leg)">Legendary</span></div>
+      </div>
+      <div class="sw">${['bg','panel1','gold','btn1','now','en'].map(k=>`<span style="background:${t[k]}"></span>`).join('')}</div>
+    </div>`;
+  }
+  html+='</div>';
+}
+document.getElementById('out').innerHTML=html;
+})();
+</script></body></html>
