@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Lyric line font presets</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;1,400&family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Alegreya:ital,wght@0,500;1,400&family=Alegreya+SC:wght@500&family=Marcellus&family=Source+Serif+4:ital,wght@1,400&family=Lexend:wght@400;500&family=Literata:ital,wght@0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#140d09;--line:#33241a;--es:#e2cdb4;--en:#c9a57a;--soft:#a08670;--unc:#5fd16b;--gold:#c27a3a;--input-b:#3e2a1c}
+  body{margin:0;background:var(--bg);color:#efe2d2;font:15px/1.5 Inter,sans-serif;padding:16px}
+  h1{font:700 18px Inter,sans-serif;color:#ffcf8a;margin:0 0 12px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px;max-width:1100px}
+  .card{border:1px solid var(--line);border-radius:6px;padding:10px}
+  .name{font:600 13px Inter,sans-serif;color:var(--gold);margin:0 0 2px}
+  .note{font-size:12px;color:var(--soft);margin:0 0 8px}
+  .lyric{padding:7px 12px 8px;border:1px solid var(--line);border-left:2px solid var(--line);border-radius:5px;background:rgba(0,0,0,.2)}
+  .es{font:500 18px/1.4 Inter,sans-serif;color:var(--es)}
+  .mine{margin-top:2px;font-size:14px;padding:3px 0;color:var(--unc)}
+  .en{margin-top:5px;padding-top:4px;border-top:1px solid var(--line);color:var(--en);font:italic 400 14px/1.45 Inter,sans-serif}
+  .cmp{margin-top:3px;font:400 12px Inter,sans-serif;color:var(--soft)}
+  .cmpb{display:inline-block;font:600 11px Inter,sans-serif;border-radius:3px;padding:1px 6px;border:1px solid var(--line);color:var(--soft)}
+
+  /* 1 Current */
+  /* 2 Storybook */
+  .p2 .es{font:600 21px/1.3 'Cormorant Garamond',serif}
+  .p2 .en{font:italic 500 16px/1.4 'Cormorant Garamond',serif}
+  /* 3 Tavern */
+  .p3 .es{font:500 19px/1.35 Alegreya,serif}
+  .p3 .mine{font-family:Alegreya,serif;font-size:15px}
+  .p3 .en{font:italic 400 15px/1.45 Alegreya,serif}
+  .p3 .cmpb{font:500 12px 'Alegreya SC',serif;letter-spacing:.03em}
+  .p3 .cmp{font-family:Alegreya,serif;font-size:13px}
+  /* 4 Carved */
+  .p4 .es{font:400 19px/1.35 Marcellus,serif;letter-spacing:.01em}
+  .p4 .en{font:italic 400 15px/1.45 Alegreya,serif}
+  /* 5 Split: sans lyric, serif translation */
+  .p5 .en{font:italic 400 15px/1.45 'Source Serif 4',serif}
+  /* 6 Bookish */
+  .p6 .es{font:500 18px/1.4 Literata,serif}
+  .p6 .en{font:italic 400 14px/1.5 Literata,serif}
+  /* 7 Easy read */
+  .p7 .es{font:500 18px/1.4 Lexend,sans-serif}
+  .p7 .mine{font-family:Lexend,sans-serif}
+  .p7 .en{font:400 14px/1.5 Lexend,sans-serif;font-style:normal}
+  .p7 .cmp,.p7 .cmpb{font-family:Lexend,sans-serif}
+</style></head><body>
+<h1>Font presets: lyric · your answer · translation · grade</h1>
+<div class="grid" id="g"></div>
+<script>
+const P=[
+ ['p1','1 · Current','Inter everywhere, italic translation.'],
+ ['p2','2 · Storybook','Cormorant Garamond lyric + translation. Elegant, a bit thin.'],
+ ['p3','3 · Tavern','Alegreya on all 4 lines, small caps on the grade badge. Most "RPG book".'],
+ ['p4','4 · Carved','Marcellus lyric (stone-carved look), Alegreya italic translation.'],
+ ['p5','5 · Split','Lyric stays Inter, translation turns serif italic. Smallest change.'],
+ ['p6','6 · Bookish','Literata lyric + translation. Built for long reading on screens.'],
+ ['p7','7 · Easy read','Lexend on all lines, no italics. Made for fast, easy reading.'],
+];
+g.innerHTML=P.map(([c,n,d])=>`<div class="card ${c}"><p class="name">${n}</p><p class="note">${d}</p>
+<div class="lyric"><div class="es">Presentía que algún día tú vendrías y me quitarías la voz</div>
+<div class="mine">sadasdasdas</div>
+<div class="en">I had a feeling that one day you would come and take away my voice</div>
+<div class="cmp"><span class="cmpb">Different · 0%</span> missed: feeling, one, day, come, take, away</div></div></div>`).join('');
+</script>
+</body></html>
