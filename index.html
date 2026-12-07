@@ -116,6 +116,13 @@
   .pbar.mini #pbSeek{height:18px}
   .pbar.mini .pbRow3{order:99;flex-basis:auto;display:block}
   .pbar.mini .pbt{min-width:0}
+  .pbar .pbNudge{display:none}
+  .pbar.mini .pbNudge{display:flex;order:99}
+  .pbar.mini .pbNudge .pb{width:auto;padding:0 6px;font-size:11px}
+  @media (max-width:520px){                       /* phones: the progress bar gets its own line under the buttons */
+    .pbar.mini{flex-wrap:wrap;row-gap:2px}
+    .pbar.mini #pbSeek{order:200;flex-basis:100%}
+  }
   .top:has(.pbar:not([hidden])) .drawer.open{max-height:calc(100vh - 190px)}
   .qHead{flex:1;min-width:0;display:flex;align-items:baseline;justify-content:center;gap:8px;padding:8px 10px}
   .qT{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -133,9 +140,19 @@
   .lsub>:first-child{flex:1;min-width:0}
   .lsub a{font-size:12px;color:var(--gold);white-space:nowrap}
   .es{font:400 19px/1.35 Marcellus,serif;letter-spacing:.01em;color:var(--es)}
+  .lyric{position:relative}
+  .jumpBtn{display:none;position:absolute;right:6px;top:6px;width:22px;height:22px;padding:0;place-items:center;
+    background:none!important;border:0!important;box-shadow:none!important;color:var(--soft);opacity:.5}
+  .jumpBtn:hover{opacity:1;color:var(--gold-hi)}
+  .jumpBtn svg{width:11px;height:11px;fill:currentColor}
+  body.vidOn .jumpBtn{display:grid}
+  body.vidOn .lyric:has(.jumpBtn) :is(.es,.lhead){padding-right:24px}
   .lyric.now{border-left-color:var(--now);background:linear-gradient(90deg,var(--nowbg),transparent 70%)}
   .lyric.now .es{color:var(--hi);text-shadow:0 0 14px var(--nowglow)}
   .lyric.next .es{color:var(--gold-hi)}
+  .lyric.now.wd .es :is(.w,.nes){opacity:.5;transition:opacity .15s,color .15s}
+  .lyric.now.wd .es :is(.sung,.cur){opacity:1}
+  .lyric.now.wd .es .cur{color:var(--gold-hi)}
   .w{cursor:pointer;border-radius:3px;padding:0 1px}
   .w:hover{background:rgba(201,165,90,.15)}
   .nes{opacity:.6;font-style:italic}
@@ -181,6 +198,7 @@
   #pbVolN{min-width:28px}
   #popSpd{right:auto;left:6px}
   #popSpd button{padding:6px 8px;font-size:12px}
+  .syncBtns button.on{color:var(--gold-hi);background:linear-gradient(var(--btn1),var(--btn2));box-shadow:inset 0 -2px 0 var(--gold)}
   #popSpd button.on{border-color:var(--gold);color:var(--gold-hi);background:linear-gradient(var(--btn1),var(--btn2))}
   /* buttons grouped in one row, the progress bar under them, the time under that */
   .pbar{flex-wrap:wrap;row-gap:2px;column-gap:4px;justify-content:space-between}
@@ -810,7 +828,7 @@ function home(){
       <div class="lbl" style="margin-bottom:10px">NEW QUEST</div>
       <div class="row" style="margin-bottom:12px">
         <button class="chip ${tab==='search'?'on':''}" onclick="tab='search';window._pasteFill=null;home()">Find a song</button>
-        <button class="chip ${tab==='paste'?'on':''}" onclick="tab='paste';home()">Paste lyrics</button>
+        <button class="chip ${tab==='paste'?'on':''}" onclick="tab='paste';home()">Paste your own</button>
       </div>
       ${tab==='search' ? `
         <form class="row" onsubmit="event.preventDefault();search()">
@@ -1034,7 +1052,7 @@ function pickHit(i){
   const h = window._hits[i];
   const lines = h.plainLyrics.split('\n');
   const song = {id:'l'+h.id, title:h.trackName, artist:h.artistName, lines, mine:{}, en:null,
-    times:alignTimes(lines, h.syncedLyrics), duration:h.duration, delay:0};
+    ...syncFrom(lines, h.syncedLyrics), duration:h.duration, delay:0};
   const old = store.get(song.id), keep = old || song;
   if(window._ytPick) keep.yt = window._ytPick;      // came from a YouTube link: link that video
   window._ytPick = null;
@@ -1097,6 +1115,10 @@ function openSong(id){
         </div>
         <input type="range" id="pbSeek" min="0" max="1000" value="0" oninput="pbDrag=true;pbShowTime(this.value)" onchange="pbSeek(this.value)">
         <div class="pbRow3"><span class="pbSide" id="pbSyncL"></span><span class="pbt" id="pbTime">0:00</span><span class="pbSide" id="pbSyncR"></span></div>
+        <div class="pbGrp pbNudge">               <!-- lyrics timing, only in the small bar -->
+          <button class="pb" title="Lyrics show too early" onclick="nudge(1)">Early</button>
+          <button class="pb" title="Lyrics show too late" onclick="nudge(-1)">Late</button>
+        </div>
         <div class="pbPop" id="popVol" hidden>
           <button class="pb" id="popMute" title="Mute" onclick="pbMute()">${IC.vol}</button>
           <input type="range" id="pbVol" min="0" max="100" value="100" oninput="pbVolume(this.value)">
@@ -1127,8 +1149,8 @@ function openSong(id){
       <div id="ytMsg" class="muted" style="margin-top:8px"></div>
       <div class="row" id="syncRow" style="margin-top:10px;gap:6px" hidden>
         <div class="syncBtns">
-          <button class="ghost small" title="Lyrics show too early" onclick="nudge(0.5)">Too early</button>
-          <button class="ghost small" title="Lyrics show too late" onclick="nudge(-0.5)">Too late</button>
+          <button class="ghost small" id="nudgeE" title="Lyrics show too early" onclick="nudge(1)">Too early</button>
+          <button class="ghost small" id="nudgeL" title="Lyrics show too late" onclick="nudge(-1)">Too late</button>
           <button class="ghost small" title="Tap along to set the timing" onclick="startTap()">Tap sync</button>
         </div>
       </div>
@@ -1140,10 +1162,13 @@ function openSong(id){
   window.scrollTo(0,0);
   detectLangs(cur);
   if(cur.yt) loadVideo(cur.yt); else autoVideo(cur);
-  if(cur.times===undefined && cur.id[0]==='l'){
+  if(cur.wtimes===undefined && cur.id[0]==='l'){       // songs saved before word times were read: fetch once more
     const song = cur;
     fetch('https://lrclib.net/api/get/'+cur.id.slice(1)).then(r=>r.json()).then(h=>{
-      song.times = alignTimes(song.lines, h.syncedLyrics); song.duration = h.duration;
+      const f = syncFrom(song.lines, h.syncedLyrics);
+      if(song.times===undefined) song.times = f.times;
+      // word times only fit the site's own line times, not a tap sync of your own
+      song.wtimes = JSON.stringify(song.times)===JSON.stringify(f.times) ? f.wtimes : null; song.duration = h.duration;
       store.put(song); if(cur===song) syncInfo();
     }).catch(()=>{});
   }
@@ -1153,12 +1178,12 @@ function lyricHtml(i){
   if(!l.trim()) return `<div class="gap"></div>`;
   const gEn = lang && lang!=='en' && cur.lang[plain(l)].en;   // a third language gets Google's English
   const r = repeatOf(cur,i);
-  if(r >= 0) return `<div class="lyric rep" data-i="${i}"><div class="es">${words(l)}</div>
+  if(r >= 0) return `<div class="lyric rep" data-i="${i}">${jumpBtn(i)}<div class="es">${words(l)}</div>
     <div class="lsub repEn" data-of="${r}">${repText(r)}</div></div>`;
-  if(!needs(cur,i)) return `<div class="lyric notes" data-i="${i}">
+  if(!needs(cur,i)) return `<div class="lyric notes" data-i="${i}">${jumpBtn(i)}
     <div class="lhead"><div class="es">${esc(l)}</div><span class="ltag">${lang ? esc(langName(lang)) : 'Not Spanish'}</span></div>
     <div class="lsub">${gEn ? `<span class="gEn" title="Google's translation">${esc(gEn)}</span>` : '<span class="muted">Nothing to translate</span>'}<a href="#" onclick="event.preventDefault();markEs(${i})">It's Spanish</a></div></div>`;
-  return `<div class="lyric" data-i="${i}"><div class="es">${words(l)}</div>
+  return `<div class="lyric" data-i="${i}">${jumpBtn(i)}<div class="es">${words(l)}</div>
     <input class="mine ${cur.mine[i]?'done':''}" data-i="${i}" placeholder="Your translation…" value="${esc(cur.mine[i]||'')}">
     <div class="en" id="en${i}">${enHtml(i)}</div></div>`;
 }
@@ -1433,23 +1458,44 @@ async function refreshHuman(){
 
 /* ---------- synced lyrics ---------- */
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[^\p{L}\p{N}]/gu,'');
+const hasLetter = w => /\p{L}/u.test(w);
+// Some uploaders also time each word inside the line: "[00:12.00] <00:12.00> Hola <00:12.40> mi amor".
+// w: one time per word (null for a word with no tag of its own), or null when the line has no word tags.
 function parseLrc(text){
   return (text||'').split('\n').map(l=>{
-    const m = l.match(/^\[(\d+):(\d+(?:\.\d+)?)\](.*)$/);
-    return m ? {t:+m[1]*60 + +m[2], text:m[3].trim()} : null;
+    const m = l.match(/^\[(\d+):(\d+(?:\.\d+)?)\](.*)$/); if(!m) return null;
+    const t = +m[1]*60 + +m[2], parts = m[3].split(/<(\d+):(\d+(?:\.\d+)?)>/);
+    let txt = '', w = [], tagged = parts.length > 1, inWord = false;
+    for(let k=0;k<parts.length;k+=3){
+      const segT = k ? +parts[k-2]*60 + +parts[k-1] : t;
+      let fresh = true;                          // the tag's time goes to the next word that starts after it
+      for(const c of parts[k]){
+        if(/\s/.test(c)){ inWord = false; txt += c; continue }
+        if(!inWord){ inWord = true; w.push(fresh ? segT : null) }
+        fresh = false; txt += c;
+      }
+    }
+    txt = txt.replace(/\s+/g,' ').trim();
+    // keep times only for words with letters, the same words the lyrics turn into tappable words
+    w = txt ? txt.split(' ').map((x,k)=>[x,w[k]]).filter(([x])=>hasLetter(x)).map(([,x])=>x) : [];
+    return {t, text:txt, w: tagged && w.some(x=>x!=null) ? w : null};
   }).filter(x=>x && x.text);
 }
-function alignTimes(lines, synced){
-  const s = parseLrc(synced); if(!s.length) return null;
+// Line times, plus word times where the uploader gave them (only kept when the word count matches)
+function syncFrom(lines, synced){
+  const s = parseLrc(synced); if(!s.length) return {times:null, wtimes:null};
   const idx = lines.map((l,i)=>l.trim()?i:-1).filter(i=>i>=0);
-  const times = lines.map(()=>null);
-  if(idx.length===s.length){ idx.forEach((i,k)=>times[i]=s[k].t); return times }
-  let p = 0;
-  idx.forEach(i=>{
-    const n = norm(lines[i]);
-    for(let k=p;k<Math.min(s.length,p+6);k++) if(norm(s[k].text)===n){ times[i]=s[k].t; p=k+1; return }
-  });
-  return times.some(t=>t!=null) ? times : null;
+  const times = lines.map(()=>null), wtimes = lines.map(()=>null);
+  const put = (i,e)=>{ times[i] = e.t;
+    if(e.w && lines[i].trim().split(/\s+/).filter(hasLetter).length===e.w.length) wtimes[i] = e.w };
+  if(idx.length===s.length) idx.forEach((i,k)=>put(i,s[k]));
+  else { let p = 0;
+    idx.forEach(i=>{
+      const n = norm(lines[i]);
+      for(let k=p;k<Math.min(s.length,p+6);k++) if(norm(s[k].text)===n){ put(i,s[k]); p=k+1; return }
+    });
+  }
+  return {times: times.some(t=>t!=null) ? times : null, wtimes: wtimes.some(Boolean) ? wtimes : null};
 }
 
 /* ---------- YouTube player ---------- */
@@ -1566,8 +1612,8 @@ async function loadVideo(input){
     referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
   player = new YT.Player('yt', {
     events:{
-      onReady: ()=>{ if(pendingVid){ player.loadVideoById(pendingVid); pendingVid = null } syncInfo(); pbPaint(); $('#ytReady').hidden = false },
-      onStateChange: e=>{ if(e.data===1) wantPlay = true; else if(e.data===0 || e.data===2) wantPlay = false; pbPaint();
+      onReady: ()=>{ if(pendingVid){ player.loadVideoById(pendingVid); pendingVid = null } syncInfo(); pbPaint(); $('#ytReady').hidden = false; lengthWarn() },
+      onStateChange: e=>{ lengthWarn(); if(e.data===1) wantPlay = true; else if(e.data===0 || e.data===2) wantPlay = false; pbPaint();
         if(e.data===1 && needTap){ needTap = false; $('#ytWrap').classList.remove('show'); $('#pbHelp').hidden = true } },
       onError: e=>{ $('#ytReady').hidden = true; wantPlay = false; pbSoft = false; clearTimeout(playTimer); clearTimeout(slowTimer);
         pbErr = $('#ytMsg').textContent = (e.data===101||e.data===150)
@@ -1576,13 +1622,13 @@ async function loadVideo(input){
         : 'This video can\'t be played. Try another link.';
         pbPaintPlay() }
     }});
-  $('#syncRow').hidden = false;
-  clearInterval(tick); tick = setInterval(follow, 150);
+  $('#syncRow').hidden = false; document.body.classList.add('vidOn');
+  clearInterval(tick); tick = setInterval(follow, 100);
 }
 function stopPlayer(){
   clearInterval(tick); tick = null; nowIdx = -1;
-  if(player){ try{player.destroy()}catch{} player = null } pendingVid = null; needTap = false; wantPlay = false; clearTimeout(playTimer); clearTimeout(slowTimer); pbErr = ''; pbSoft = false;
-  tapping = false; $('#tapbar').hidden = true;
+  if(player){ try{player.destroy()}catch{} player = null } lenWarned = ''; pendingVid = null; needTap = false; wantPlay = false; clearTimeout(playTimer); clearTimeout(slowTimer); pbErr = ''; pbSoft = false;
+  tapping = false; $('#tapbar').hidden = true; document.body.classList.remove('vidOn');
 }
 function syncInfo(){                        // either side of the time: synced or not, and the lyrics delay
   const L = $('#pbSyncL'), R = $('#pbSyncR'); if(!L || !cur) return;
@@ -1592,8 +1638,23 @@ function syncInfo(){                        // either side of the time: synced o
   if(cur.times && vd && cur.duration && Math.abs(vd-cur.duration) > 4)
     L.title = `This video is ${Math.round(Math.abs(vd-cur.duration))} s ${vd>cur.duration?'longer':'shorter'} than the album version, so it may need a nudge`;
   R.innerHTML = `<span class="lyW">Lyrics </span>delay ${cur.delay>0?'+':''}${cur.delay.toFixed(1)} s`;
+  // The button you used lights up and shows the total shift, e.g. "Too early · 1.5 s"
+  const E = $('#nudgeE'), Lt = $('#nudgeL'), dl = cur.delay;
+  if(E){ E.classList.toggle('on', dl>0); E.textContent = dl>0 ? `Too early · ${dl.toFixed(1)} s` : 'Too early' }
+  if(Lt){ Lt.classList.toggle('on', dl<0); Lt.textContent = dl<0 ? `Too late · ${(-dl).toFixed(1)} s` : 'Too late' }
 }
-function nudge(d){ cur.delay = Math.round((cur.delay + d)*10)/10; store.put(cur); syncInfo(); nowIdx = -1 }
+// A video longer than the album track (an intro or an ending scene) throws the synced lyrics off.
+// Once the video's length is known, say so, once per video.
+let lenWarned = '';
+function lengthWarn(){
+  if(!cur || !cur.times || !cur.duration || !player || !player.getDuration || lenWarned===cur.yt) return;
+  const vd = player.getDuration(); if(!vd) return;
+  lenWarned = cur.yt;
+  const extra = vd - cur.duration, m = $('#ytMsg');
+  if(extra > 4 && m) m.textContent = `This video is ${Math.round(extra)} s longer than the song, so the lyrics may be off. Use Too early / Too late to fix it.`;
+}
+// Shift the lyrics and move the highlight right away, instead of waiting for the next line
+function nudge(d){ cur.delay = Math.round((cur.delay + d)*10)/10; store.put(cur); syncInfo(); nowIdx = -2; follow() }
 function follow(){
   if(!player || !player.getCurrentTime || !cur) return;
   pbPaint();
@@ -1603,11 +1664,47 @@ function follow(){
     const t = player.getCurrentTime() - cur.delay;
     cur.times.forEach((x,k)=>{ if(x!=null && x<=t) i = k });
   }
-  if(i===nowIdx) return;
-  nowIdx = i;
-  document.querySelectorAll('.lyric.now,.lyric.next').forEach(x=>x.classList.remove('now','next'));
-  const el = document.querySelector(`.lyric[data-i="${i}"]`); if(!el) return;
-  el.classList.add(tapping?'next':'now');
+  if(i!==nowIdx){
+    nowIdx = i;
+    document.querySelectorAll('.lyric.now,.lyric.next').forEach(x=>x.classList.remove('now','next','wd'));
+    document.querySelectorAll('.es .sung,.es .cur').forEach(x=>x.classList.remove('sung','cur'));
+    const el = document.querySelector(`.lyric[data-i="${i}"]`);
+    if(el) el.classList.add(tapping?'next':'now');
+  }
+  if(!tapping && cur.times && i>=0) followWord(i, player.getCurrentTime() - cur.delay);
+}
+// Uses the uploader's word times when the song has them. Most songs only time whole lines,
+// so then the word is a guess: the line's time is shared out by syllables, at a normal singing pace.
+const syl = w => Math.max(1, (norm(w).match(/[aeiouáéíóúü]+/g)||[]).length);
+function followWord(i, t){
+  const el = document.querySelector(`.lyric.now[data-i="${i}"]`); if(!el) return;
+  const ws = [...el.querySelectorAll('.es :is(.w,.nes)')]; if(!ws.length) return;
+  const wt = cur.wtimes && cur.wtimes[i];
+  let w = 0;
+  if(wt && wt.length===ws.length){
+    // a word with no tag of its own goes along with the word before it
+    let last = cur.times[i]; const eff = wt.map(x=> x!=null ? (last = x) : last);
+    w = -1; eff.forEach((x,k)=>{ if(x<=t && (w<0 || x>eff[w])) w = k });
+    el.classList.add('wd');
+    ws.forEach((x,k)=>{ const on = w>=0 && eff[k]===eff[w]; x.classList.toggle('cur', on); x.classList.toggle('sung', !on && k<w) });
+    return;
+  } else {
+    const t0 = cur.times[i];
+    let t1 = null; for(let k=i+1;k<cur.times.length;k++) if(cur.times[k]!=null){ t1 = cur.times[k]; break }
+    const s = ws.map(w=>syl(w.textContent)), total = s.reduce((a,b)=>a+b,0);
+    const dur = Math.min(t1!=null ? (t1-t0)*0.92 : Infinity, total*0.24 + 0.4);
+    let at = (t-t0)/dur*total;
+    while(w<ws.length && at>=s[w]){ at -= s[w]; w++ }
+  }
+  el.classList.add('wd');
+  ws.forEach((x,k)=>{ x.classList.toggle('sung', k<w); x.classList.toggle('cur', k===w) });
+}
+
+// The small ▶ at a line's top right: jump the song to that line and play (shows once a video is loaded)
+const jumpBtn = i => cur.times && cur.times[i]!=null ? `<button class="jumpBtn" title="Jump here" onclick="jumpTo(${i})">${IC.play}</button>` : '';
+function jumpTo(i){
+  if(!player || !player.seekTo || !cur.times || cur.times[i]==null) return;
+  player.seekTo(Math.max(0, cur.times[i] + cur.delay - 0.3), true); player.playVideo(); nowIdx = -2; follow();
 }
 
 /* ---------- tap to sync ---------- */
@@ -1638,7 +1735,7 @@ function tapDone(){
   tapping = false; $('#tapbar').hidden = true; nowIdx = -2;
   const all = tapIdx<0, had = cur.times && cur.times.some(t=>t!=null);
   if(tapHist.length && (all || !had || confirm(`You tapped ${tapHist.length} lines. Replace the song's saved timings with your taps?`))){
-    cur.times = tapTimes; cur.delay = 0; store.put(cur);
+    cur.times = tapTimes; cur.wtimes = null; cur.delay = 0; store.put(cur);
   }
   syncInfo();
 }
