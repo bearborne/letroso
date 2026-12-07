@@ -1245,7 +1245,7 @@ function refHtml(i){                     // the reference, with your words green
 function cmpHtml(c){
   if(!c) return '';
   const label = {close:'Close', partly:'Partly there', diff:'Different'}[c.level];
-  return `<span class="cmpb ${c.level}">${label} · ${Math.round(c.sc*100)}%</span>${c.miss.length&&c.level!=='close'?` <span class="muted">missed: ${c.miss.slice(0,6).map(esc).join(', ')}</span>`:''}`;
+  return `<span class="cmpb ${c.level}">${label} · ${Math.round(c.sc*100)}%</span>`;
 }
 let cmpRun = 0;
 async function fillCmp(){                // works out every line's comparison, then paints them
