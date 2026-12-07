@@ -433,9 +433,9 @@ const TIERS = [[1000,'Common'],[3000,'Uncommon'],[6000,'Rare'],[10000,'Epic'],[2
 const TIER_NAMES = [...TIERS.map(t=>t[1]),'Unknown'];
 let RANK = null, rankP = null;
 function loadRanks(){
-  if(!rankP) rankP = fetch('data/es_rank.txt').then(r=>r.text()).then(t=>{
+  if(!rankP) rankP = fetch('data/es_rank.txt').then(r=>{ if(!r.ok) throw r.status; return r.text() }).then(t=>{
     RANK = new Map(); t.split('\n').forEach((w,i)=>{ w = w.trim(); if(w && !RANK.has(w)) RANK.set(w,i+1) });
-  }).catch(()=>{ RANK = new Map() });
+  }).catch(()=>{ RANK = new Map(); rankP = null });   // failed (server off, or opened as a file): try again next time
   return rankP;
 }
 (window.requestIdleCallback||setTimeout)(()=>loadRanks());   // load early so the first word click isn't slow
@@ -492,7 +492,7 @@ const EN_W = new Set(('i you he she it we they my your his her our their me him 
   'this that these those what when where who why how all some any more most every never always only too very really now then here there yeah baby babe girl boy love lover heart feel feeling know want need like make take give get got go going gonna wanna gotta let lets say said tell see look come back night day time life world tonight forever ' +
   'one two way thing things nothing something everything everybody somebody nobody good bad right wrong new old little big hot cold away again still keep hold stay leave run dance party move body mind eyes hands kiss dream dreams think thought call baby crazy fire money ' +
   'shake work boom bang yeah yes ok okay oh my god lady man people').split(/\s+/));
-const ES_W = new Set(('el la los las un una unos unas y o pero que de del al en con por para sin sobre entre hasta desde yo tu él ella nosotros ellos ellas usted te se nos le les lo mi mis tus su sus mío tuyo ' +
+const ES_W = new Set(('me he come el la los las un una unos unas y o pero que de del al en con por para sin sobre entre hasta desde yo tu él ella nosotros ellos ellas usted te se nos le les lo mi mis tus su sus mío tuyo ' +
   'es soy eres somos son está estoy estás están estar ser fue era hay ha has hemos han voy vas va vamos van quiero quieres quiere puedo puede sé sabes tengo tienes tiene hacer hago hace dame dime ' +
   'qué cómo cuando cuándo donde dónde quien porque si también muy más menos todo toda todos nada nunca siempre ya aquí allí ahora hoy noche día vida amor corazón mujer hombre niña nena mami papi bebé ' +
   'quiero contigo conmigo besar beso besos bailar baila bailando cuerpo boca ojos cielo tiempo mundo alma dolor fuego mar luna sol').split(/\s+/).map(plain));
@@ -1077,14 +1077,16 @@ async function cmpLine(i){
   const mtScore = cur.mt && cur.mt[i] ? sim(mine, cur.mt[i]) : 0;
   let esScore = 0;
   try{ esScore = dice(esWords(await gTranslate(mine,'en','es')), esWords(cur.lines[i])) }catch{}
-  const sc = Math.min(1, Math.max(enScore, mtScore, esScore));
+  // lines made only of small words ("I", "me too") have nothing left after the filter, so compare every word
+  const tinyScore = !refW.length || !mineW.length ? dice(allW(mine), allW(ref)) : 0;
+  const sc = Math.min(1, Math.max(enScore, mtScore, esScore, tinyScore));
   const miss = [...new Set(ref.split(/\s+/).filter(t=>{ const w = enWords(t)[0]; return w && !mineW.includes(w) && !near[w] }).map(t=>t.replace(/[^\p{L}'’-]/gu,'')))];
   return CMP[key] = {sc, level: sc>=0.7 ? 'close' : sc>=0.4 ? 'partly' : 'diff', miss, near};
 }
 function refHtml(i){                     // the reference, with your words green and close-meaning ones dotted green
-  const mineW = new Set(enWords(cur.mine[i]||'')), c = CMP[i+'|'+cur.mine[i]+'|'+cur.en[i]];
-  return cur.en[i].split(/(\s+)/).map(t=>{ const w = enWords(t)[0];
-    if(w && mineW.has(w)) return `<span class="gotw">${esc(t)}</span>`;
+  const mineW = new Set(enWords(cur.mine[i]||'')), mineAll = new Set(allW(cur.mine[i])), c = CMP[i+'|'+cur.mine[i]+'|'+cur.en[i]];
+  return cur.en[i].split(/(\s+)/).map(t=>{ const w = enWords(t)[0], a = allW(t)[0];
+    if((w && mineW.has(w)) || (!w && a && mineAll.has(a))) return `<span class="gotw">${esc(t)}</span>`;
     if(w && c && c.near[w]) return `<span class="gotw near" title="you wrote “${esc(c.near[w])}”">${esc(t)}</span>`;
     return esc(t) }).join('');
 }
@@ -1168,6 +1170,7 @@ function humanPanel(open){
 const EN_STOP = new Set('a an the i you he she it we they me him her us them my your his its our their mine yours to of in on at for from by with and or but so if as is am are was were be been being do does did have has had will would can could should not no yes that this these those there here what who when where why how all just oh ah yeah la na hey up out into than then too very towards toward through about onto upon around across'.split(' '));
 const stem = w => w.replace(/(ing|ed|es|s|ly)$/,'').slice(0,6);
 const enWords = t => String(t||'').toLowerCase().replace(/\bby (myself|yourself|himself|herself|itself|ourselves|yourselves|themselves|oneself)\b/g,'alone').replace(/'(m|s|re|ll|ve|d|t)\b/g,'').split(/[^a-z\u00e0-\u00ff]+/).filter(w=>w.length>1 && !EN_STOP.has(w)).map(stem);
+const allW = t => String(t||'').toLowerCase().replace(/’/g,"'").split(/[^a-zà-ÿ']+/).filter(Boolean);   // every word, small ones too
 function sim(a, b){
   const A = new Set(enWords(a)), B = new Set(enWords(b));
   if(!A.size || !B.size) return 0;
@@ -1711,7 +1714,7 @@ const vGroups = list => vGroup==='rarity'
   : [...TYPES,''].map(t=>[t?t.toUpperCase()+'S':'NO TYPE YET', list.filter(v=>(v.type||'')===t), '']);
 function vocabView(){
   stopPlayer(); closeSheet();
-  if(!RANK) loadRanks().then(()=>{ if($('#vlist')) vocabView() });
+  if(!RANK || !RANK.size) loadRanks().then(()=>{ if($('#vlist')) vocabView() });
   const list = vocab.all().sort((a,b)=>a.es.localeCompare(b.es,'es'));
   const shown = vFilter ? list.filter(v=>(v.type||'')===vFilter) : list;
   const used = TYPES.filter(t=>list.some(v=>v.type===t));
