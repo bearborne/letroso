@@ -88,6 +88,8 @@
   .hit:hover{background:rgba(201,165,90,.08)}
   .hit small{display:block;font:400 13px Inter;color:var(--soft)}
   .pickHead{margin:16px 0 10px}
+  .autoPick{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;padding:8px 12px;border:1px solid var(--line,#3a2f25);border-radius:10px;font-size:14px;color:#cfc6b8}
+  .autoPick span{flex:1;min-width:150px}
   .pickHead b{display:block;font:700 14px Cinzel,serif;letter-spacing:.12em;color:var(--gold);margin-bottom:4px}
   .pickHead span{font-size:15px;line-height:1.5;color:#cfc6b8}
   .songGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:12px}
@@ -781,7 +783,7 @@ function home(){
       </div>
       ${tab==='search' ? `
         <form class="row" onsubmit="event.preventDefault();search()">
-          <input id="q" placeholder="Song and artist, or a YouTube link" autocomplete="off" oninput="if(/youtu\.?be|youtube\.com/i.test(this.value) && ytId(this.value)) search()">
+          <input id="q" placeholder="Paste your song link (YouTube for best result)" autocomplete="off" oninput="if((/youtu\.?be|youtube\.com/i.test(this.value) && ytId(this.value)) || MUSIC_RX.test(this.value)) search()">
           <button>Search</button>
         </form>
         <div id="hits" style="margin-top:8px"></div>`
@@ -821,6 +823,59 @@ function ytGuess(title, channel){
   const bare = song.replace(/\s*[\(\[][^\)\]]*[\)\]]/g,'').trim();     // song name without any brackets
   return {artist, song, queries:[...new Set([artist?artist+' '+song:'', artist&&bare!==song?artist+' '+bare:'', song, bare, t].filter(Boolean))]};
 }
+/* ---------- Links from other music apps ---------- */
+const MUSIC_RX = /open\.spotify\.com|spotify\.link|music\.apple\.com|itunes\.apple\.com|soundcloud\.com|deezer\.com|deezer\.page\.link|tidal\.com|music\.amazon|song\.link|album\.link|odesli\.co/i;
+const getJson = (u, ms=7000) => { const c = new AbortController(), t = setTimeout(()=>c.abort(), ms);
+  return fetch(u, {signal:c.signal}).then(r=>{ if(!r.ok) throw 0; return r.json() }).finally(()=>clearTimeout(t)) };
+function jsonp(u, ms=7000){
+  return new Promise((res, rej)=>{
+    const cb = '_jp'+Math.random().toString(36).slice(2), s = document.createElement('script');
+    const done = () => { delete window[cb]; s.remove(); clearTimeout(t) };
+    const t = setTimeout(()=>{ done(); rej() }, ms);
+    window[cb] = d => { done(); res(d) };
+    s.onerror = () => { done(); rej() };
+    s.src = u + (u.includes('?')?'&':'?') + 'output=jsonp&callback=' + cb;
+    document.head.appendChild(s);
+  });
+}
+// Returns {song, artist, yt, from} or null. Tries song.link first (it knows the YouTube video), then the app's own preview.
+async function musicLink(url){
+  url = url.trim().split(/\s/)[0];
+  const from = /spotify/i.test(url) ? 'Spotify' : /apple/i.test(url) ? 'Apple Music' : /soundcloud/i.test(url) ? 'SoundCloud'
+    : /deezer/i.test(url) ? 'Deezer' : /tidal/i.test(url) ? 'Tidal' : /amazon/i.test(url) ? 'Amazon Music' : 'Music';
+  let out = null;
+  try{
+    const o = await getJson('https://api.song-link.io/v1-alpha.1/links?url='+encodeURIComponent(url));
+    const e = o.entitiesByUniqueId?.[o.entityUniqueId] || {}, L = o.linksByPlatform || {};
+    const yt = ytId(L.youtube?.url || L.youtubeMusic?.url || '');
+    if(e.title) out = {song:e.title, artist:e.artistName||'', yt, from};
+  }catch{}
+  if(out) return out;
+  try{
+    if(from==='Spotify'){
+      const o = await getJson('https://open.spotify.com/oembed?url='+encodeURIComponent(url));
+      return o.title ? {song:o.title, artist:'', from} : null;
+    }
+    if(from==='Apple Music'){
+      const id = (url.match(/[?&]i=(\d+)/) || url.match(/\/song\/[^/]*\/(\d+)/) || [])[1];
+      if(!id) return null;
+      const t = (await getJson('https://itunes.apple.com/lookup?id='+id)).results?.[0];
+      return t?.trackName ? {song:t.trackName, artist:t.artistName||'', from} : null;
+    }
+    if(from==='SoundCloud'){
+      const o = await getJson('https://soundcloud.com/oembed?format=json&url='+encodeURIComponent(url));
+      const m = (o.title||'').match(/^(.*) by (.*)$/);
+      return o.title ? {song:m?m[1]:o.title, artist:m?m[2]:(o.author_name||''), from} : null;
+    }
+    if(from==='Deezer'){
+      const id = (url.match(/track\/(\d+)/)||[])[1];
+      if(!id) return null;
+      const t = await jsonp('https://api.deezer.com/track/'+id);
+      return t?.title ? {song:t.title, artist:t.artist?.name||'', from} : null;
+    }
+  }catch{}
+  return null;
+}
 async function search(){
   const q = $('#q').value.trim(); if(!q) return;
   $('#hits').innerHTML = '<p class="muted">Searching…</p>';
@@ -830,6 +885,19 @@ async function search(){
   window._ytPick = window._ytKeep && !/youtu\.?be|youtube\.com/i.test(q) ? window._ytKeep.vid : null;
   if(window._ytPick && q===window._ytKeep.q) guess = {song:window._ytKeep.song, artist:window._ytKeep.artist};
   const vid = /youtu\.?be|youtube\.com/i.test(q) ? ytId(q) : null;
+  if(!vid && MUSIC_RX.test(q)){                    // Spotify, Apple Music, SoundCloud, Deezer… link
+    $('#hits').innerHTML = '<p class="muted">Reading that link…</p>';
+    const ml = await musicLink(q);
+    if(!ml || !ml.song){ $('#hits').innerHTML = '<p class="muted">Could not read that link. Try a YouTube link, or type the song and artist.</p>'; return }
+    queries = [[ml.song, ml.artist].filter(Boolean).join(' '), ml.song].filter((x,i,a)=>a.indexOf(x)===i);
+    guess = {song:ml.song, artist:ml.artist||''};
+    window._ytPick = ml.yt||null;
+    window._ytKeep = ml.yt ? {vid:ml.yt, song:ml.song, artist:ml.artist||'', q:queries[0]} : null;
+    $('#q').value = queries[0];
+    note = `<p class="muted ytfound">${esc(ml.from)} link · searched for <b>${esc(queries[0])}</b>. `
+      + (ml.yt ? 'Found it on YouTube too, so the video will be linked to the song you pick.'
+               : 'No YouTube match found. After you pick the song, use “Find it on YouTube”.') + '</p>';
+  }
   if(vid){
     try{
       const o = await (await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+vid))).json();
@@ -848,18 +916,55 @@ async function search(){
       if(hits.length) break;
     }
     window._hits = hits; window._guess = {...guess, yt:window._ytPick};
-    const mins = d => d ? `${Math.floor(d/60)}:${String(Math.round(d%60)).padStart(2,'0')}` : '';
-    const nLines = h => h.plainLyrics.split('\n').filter(l=>l.trim()).length;
-    $('#hits').innerHTML = note + (hits.length ? `<div class="pickHead"><b>PICK YOUR SONG · ${hits.length} FOUND</b>
-      <span>Tap the one that matches. They're often the same song posted more than once, so any of them works. “Synced” ones light up each line along with the music.</span></div>`
-      + '<div class="songGrid">' + hits.map((h,i)=>
-      `<button class="hit songHit" onclick="pickHit(${i})"${h.albumName&&h.albumName!==h.trackName?` title="Album: ${esc(h.albumName)}"`:''}><span class="shTxt">
-        <span class="shTitle">${esc(songName(h.trackName))}</span>
-        <span class="shArtist"><i>by</i> ${esc(h.artistName)}</span>
-        <span class="shMeta">${h.duration?`<span class="shChip">⏱ ${mins(h.duration)}</span>`:''}<span class="shChip">${nLines(h)} lines</span>${h.syncedLyrics?'<span class="shChip sync">♪ Synced</span>':''}</span>
-        </span><span class="shGo">Choose ▸</span></button>`).join('') + '</div>'
-      : notFound());
+    window._lastSearch = {q:$('#q').value, note, guess:window._guess, ytKeep:window._ytKeep};
+    if(sameHits(hits)){                              // every match is the same song: take the first, offer to change
+      const id = 'l'+hits[0].id, fresh = !store.get(id);
+      pickHit(0);
+      window._autoPick = {id, n:hits.length, fresh};
+      showAutoPick();
+      return;
+    }
+    renderHits();
   }catch{ $('#hits').innerHTML = '<p class="muted">Could not reach the lyrics site. Try again, or paste the lyrics.</p>' }
+}
+const hitLines = h => h.plainLyrics.split('\n').filter(l=>l.trim()).length;
+// Two or more matches that look like copies of one song: same title, length (within 2 s), line count and Synced status
+function sameHits(hits){
+  if(hits.length < 2) return false;
+  const a = hits[0], t = x => songName(x.trackName).toLowerCase().trim();
+  return hits.every(h => t(h)===t(a) && hitLines(h)===hitLines(a) && !!h.syncedLyrics===!!a.syncedLyrics
+    && (h.duration&&a.duration ? Math.abs(h.duration-a.duration)<=2 : !h.duration&&!a.duration));
+}
+function renderHits(){
+  const hits = window._hits, note = (window._lastSearch||{}).note||'';
+  const mins = d => d ? `${Math.floor(d/60)}:${String(Math.round(d%60)).padStart(2,'0')}` : '';
+  $('#hits').innerHTML = note + (hits.length ? `<div class="pickHead"><b>PICK YOUR SONG · ${hits.length} FOUND</b>
+    <span>Tap the one that matches. They're often the same song posted more than once, so any of them works. “Synced” ones light up each line along with the music.</span></div>`
+    + '<div class="songGrid">' + hits.map((h,i)=>
+    `<button class="hit songHit" onclick="pickHit(${i})"${h.albumName&&h.albumName!==h.trackName?` title="Album: ${esc(h.albumName)}"`:''}><span class="shTxt">
+      <span class="shTitle">${esc(songName(h.trackName))}</span>
+      <span class="shArtist"><i>by</i> ${esc(h.artistName)}</span>
+      <span class="shMeta">${h.duration?`<span class="shChip">⏱ ${mins(h.duration)}</span>`:''}<span class="shChip">${hitLines(h)} lines</span>${h.syncedLyrics?'<span class="shChip sync">♪ Synced</span>':''}</span>
+      </span><span class="shGo">Choose ▸</span></button>`).join('') + '</div>'
+    : notFound());
+}
+// Banner on the song screen after an auto-pick
+function showAutoPick(){
+  const a = window._autoPick; if(!a || !cur || cur.id!==a.id) return;
+  $('#lyrics').insertAdjacentHTML('beforebegin', `<div class="autoPick" id="autoPick">
+    <span>Picked 1 of ${a.n} matching lyrics.</span>
+    <button class="ghost small" onclick="chooseAnother()">Choose another</button>
+    <button class="ghost small" title="Hide" aria-label="Hide" onclick="window._autoPick=null;this.parentNode.remove()">✕</button></div>`);
+}
+// Go back to the full list. The auto-picked song is dropped if nothing was done in it yet.
+function chooseAnother(){
+  const a = window._autoPick, ls = window._lastSearch; window._autoPick = null;
+  if(a && a.fresh){ const s = store.get(a.id); if(s && !songProg(s).done) store.remove(a.id) }
+  tab = 'search'; home();
+  if(!ls) return;
+  window._ytKeep = ls.ytKeep; window._guess = ls.guess; window._ytPick = ls.guess.yt || null;
+  $('#q').value = ls.q;
+  renderHits();
 }
 function pickHit(i){
   const h = window._hits[i];
