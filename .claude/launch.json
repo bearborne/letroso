@@ -1,0 +1,31 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "letras",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8765"
+      ],
+      "port": 8765
+    },
+    {
+      "name": "letras-2",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8773"
+      ],
+      "port": 8773
+    },
+    {
+      "name": "app-mockups",
+      "runtimeExecutable": "C:/Users/nsylt/Desktop/Hearthsong/.venv/Scripts/python.exe",
+      "runtimeArgs": ["-m", "http.server", "8771", "--bind", "127.0.0.1", "--directory", "C:/Users/nsylt/Desktop/Hearthsong"],
+      "port": 8771
+    }
+  ]
+}

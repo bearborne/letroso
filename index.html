@@ -222,10 +222,30 @@
   a.small{font-size:13px;color:var(--rare)}
 
   /* rarity colours (how common a word is in everyday Spanish) */
-  .r-common{color:var(--common)!important}.r-uncommon{color:var(--unc)!important}.r-rare{color:var(--rare)!important}
-  .r-epic{color:var(--epic)!important}.r-legendary{color:var(--leg)!important}.r-unknown{color:var(--poor)!important}
-  .r-mythic{color:var(--myth)!important;text-shadow:0 0 8px var(--mythglow)!important}
+  /* fixed, saturated colours that stand out on every theme (not tied to the theme palette) */
+  :root{--rc-common:#ece8e0;--rc-unc:#4fd16a;--rc-rare:#4c9dff;--rc-epic:#b36bff;--rc-leg:#ff9a2a;--rc-myth:#ff5e4d;--rc-poor:#9a9a9a}
+  html.light{--rc-common:#1e1912;--rc-unc:#0f5a1c;--rc-rare:#0f3f92;--rc-epic:#5a189c;--rc-leg:#7a3800;--rc-myth:#8c150c;--rc-poor:#4c4844}
+  .r-common{color:var(--rc-common)!important}.r-uncommon{color:var(--rc-unc)!important}.r-rare{color:var(--rc-rare)!important}
+  .r-epic{color:var(--rc-epic)!important}.r-legendary{color:var(--rc-leg)!important}.r-unknown{color:var(--rc-poor)!important}
+  .r-mythic{color:var(--rc-myth)!important;text-shadow:0 0 8px rgba(255,94,77,.45)!important}
+  /* faint glow that grows with rarity (dark themes only: html.light turns text-shadow off) */
+  .r-uncommon{text-shadow:0 0 4px rgba(79,209,106,.15)!important}.r-rare{text-shadow:0 0 5px rgba(76,157,255,.2)!important}
+  .r-epic{text-shadow:0 0 6px rgba(179,107,255,.28)!important}.r-legendary{text-shadow:0 0 7px rgba(255,154,42,.35)!important}
   .rk{font-size:12px;color:var(--soft)}
+  /* word card: border takes the rarity colour (Common keeps the gold) */
+  .tip[data-r=uncommon]{border-color:var(--rc-unc)}.tip[data-r=rare]{border-color:var(--rc-rare)}.tip[data-r=epic]{border-color:var(--rc-epic)}
+  .tip[data-r=legendary]{border-color:var(--rc-leg)}.tip[data-r=mythic]{border-color:var(--rc-myth)}.tip[data-r=unknown]{border-color:var(--rc-poor)}
+  /* Legendary and Mythic names: a slow sweep of light */
+  .r-legendary .wn,.r-mythic .wn{--c:var(--rc-leg);background:linear-gradient(100deg,var(--c) 40%,color-mix(in srgb,var(--c) 40%,#fff) 50%,var(--c) 60%) 0 0/300% 100%;
+    -webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none!important;animation:shine 4s linear infinite}
+  .r-mythic .wn{--c:var(--rc-myth);filter:drop-shadow(0 0 6px rgba(255,94,77,.4))}
+  html.light .r-mythic .wn{filter:none}
+  @keyframes shine{0%{background-position:100% 0}55%,100%{background-position:0 0}}
+  @media (prefers-reduced-motion:reduce){.r-legendary .wn,.r-mythic .wn{animation:none}}
+  /* inventory words in the lyrics: dotted underline in the rarity colour */
+  .w.sv{text-decoration:underline dotted var(--rc-common);text-decoration-thickness:1.5px;text-underline-offset:4px}
+  .w.sv[data-r=uncommon]{text-decoration-color:var(--rc-unc)}.w.sv[data-r=rare]{text-decoration-color:var(--rc-rare)}.w.sv[data-r=epic]{text-decoration-color:var(--rc-epic)}
+  .w.sv[data-r=legendary]{text-decoration-color:var(--rc-leg)}.w.sv[data-r=mythic]{text-decoration-color:var(--rc-myth)}.w.sv[data-r=unknown]{text-decoration-color:var(--rc-poor)}
 
   /* item tooltip (word sheet) */
   .sheet{position:fixed;left:0;right:0;bottom:0;z-index:10;transform:translateY(110%);transition:transform .22s ease;max-height:58vh;overflow:auto}
@@ -240,8 +260,16 @@
   .tip .st{display:grid;grid-template-columns:56px 1fr auto;align-items:baseline;gap:8px;font-size:14px;line-height:1.5}
   .tip .st .k{font:700 10px Cinzel,serif;letter-spacing:.12em;color:var(--gold);text-transform:uppercase}
   .tip .st .lem{color:var(--gold-hi);font-weight:600}.tip .st .lmean{color:var(--ink);font-style:italic}
-  .tip .st .tname{color:var(--rare);font-weight:500;text-decoration:underline dotted var(--rare);text-underline-offset:3px;cursor:help}
-  .tip .st .tname.plain{text-decoration:none;cursor:auto}
+  .tip .st .tname{color:var(--rare);font-weight:500}
+  /* small ? after the tense: tap to show what the tense means */
+  .tip .st .qm{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-left:6px;vertical-align:1px;
+    border:1px solid var(--soft);border-radius:50%;color:var(--soft);font:600 10px/1 sans-serif;cursor:pointer;user-select:none}
+  .tip .st .qm:hover,.tip .st .qm.on{color:var(--hi);border-color:var(--hi)}
+  .tip .st .tcell{position:relative}
+  .tip .st .thint{position:absolute;left:0;top:calc(100% + 4px);z-index:5;max-width:260px;width:max-content;padding:6px 10px;
+    background:linear-gradient(var(--tip1),var(--tip2));border:1px solid var(--gold-dim);border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,.4);
+    font-size:13px;line-height:1.4;color:var(--ink);font-style:italic}
+  .tip .st .thint[hidden]{display:none}
   .tip .st .who{color:var(--unc)}.tip .st .who i{color:var(--soft);font-style:normal}
   .tip .st button{align-self:center}
   .tip .pos{font:700 11px Cinzel,serif;letter-spacing:.12em;color:var(--gold);margin-top:10px}
@@ -451,10 +479,21 @@ const store = {
   put(song){ const l=this.songs().filter(s=>s.id!==song.id); l.unshift(song); this.save(l) },
   remove(id){ this.save(this.songs().filter(s=>s.id!==id)) }
 };
+let SAVED = null;   // words in the inventory, lower-cased: built once, cleared when the inventory changes
+const savedSet = () => SAVED || (SAVED = new Set(vocab.all().map(v=>String(v.es).normalize('NFC').toLowerCase())));
+// Inventory words in the lyrics get a dotted underline in their rarity colour
+function markSaved(){
+  const set = savedSet();
+  document.querySelectorAll('.lyric .w').forEach(w=>{
+    const on = set.has(w.dataset.w), r = on && rarity(w.dataset.w);
+    w.classList.toggle('sv', !!on);
+    if(r) w.dataset.r = r.name.toLowerCase(); else delete w.dataset.r;
+  });
+}
 const sameWord = (a,b) => String(a).normalize('NFC').toLowerCase()===String(b).normalize('NFC').toLowerCase();
 const vocab = {
   all(){ return JSON.parse(localStorage.getItem('letras.vocab')||'[]') },
-  save(l){ localStorage.setItem('letras.vocab', JSON.stringify(l)) },
+  save(l){ localStorage.setItem('letras.vocab', JSON.stringify(l)); SAVED = null; setTimeout(markSaved) },
   has(es){ return this.all().some(v=>sameWord(v.es, es)) },
   add(v){ const l=this.all(); l.push({id:'v'+Date.now()+Math.random().toString(36).slice(2,6), ...v}); this.save(l) },
   update(id,patch){ this.save(this.all().map(v=>v.id===id?{...v,...patch}:v)) },
@@ -478,7 +517,7 @@ function loadRanks(){
   }).catch(()=>{ RANK = new Map(); rankP = null });   // failed (server off, or opened as a file): try again next time
   return rankP;
 }
-(window.requestIdleCallback||setTimeout)(()=>loadRanks());   // load early so the first word click isn't slow
+(window.requestIdleCallback||setTimeout)(()=>loadRanks().then(markSaved));   // load early so the first word click isn't slow
 function rarity(w){
   if(!RANK || !RANK.size) return null;   // list didn't load (e.g. page opened as a file): no rarity, rather than calling every word Unknown
   const r = RANK.get(w.normalize('NFC').toLowerCase());   // lyrics may spell í as i + accent mark
@@ -1223,7 +1262,9 @@ function words(line){
     if(/^\s+$/.test(t)) return t;
     const clean = t.replace(/^[^\p{L}]+|[^\p{L}]+$/gu,'');
     if(clean && isEnWord(clean)) return `<span class="nes" title="English, no need to look it up">${esc(t)}</span>`;
-    return clean ? `<span class="w" data-w="${esc(clean.toLowerCase())}">${esc(t)}</span>` : esc(t);
+    if(!clean) return esc(t);
+    const lw = clean.toLowerCase(), sv = savedSet().has(lw), r = sv && rarity(lw);
+    return `<span class="w${sv?' sv':''}" data-w="${esc(lw)}"${r?` data-r="${r.name.toLowerCase()}"`:''}>${esc(t)}</span>`;
   }).join('');
 }
 // Each line's English has a source: a person's translation you pasted (LyricsTranslate, Genius…) or Google
@@ -1748,7 +1789,7 @@ document.addEventListener('click', async e=>{
   const w = e.target.closest('.w'); if(!w) return;
   document.querySelectorAll('.w.sel').forEach(x=>x.classList.remove('sel')); w.classList.add('sel');
   const word = w.dataset.w;
-  $('#sheetBody').innerHTML = `<h3>${esc(word)}</h3><div class="quick muted">Looking up…</div>`;
+  $('#sheetBody').innerHTML = `<h3>${esc(word)}</h3><div class="quick muted">Looking up…</div>`; delete $('#sheet .tip').dataset.r;
   $('#sheet').classList.add('open');
   const [quick, dict] = await Promise.all([gTranslate(word).catch(()=>''), wiktionary(word), loadRanks()]);
   if(w.dataset.w !== word || !w.classList.contains('sel')) return;
@@ -1758,7 +1799,8 @@ document.addEventListener('click', async e=>{
   window._pending = {es:word, en:quick||'', type, song:cur?cur.title:'', line:ly&&cur?cur.lines[ly.dataset.i]:'',
     ...(lemmas.length && lemmas[0].lemma!==word ? {lemma:lemmas.map(l=>l.lemma).join(' / ')} : {})};
   const saved = vocab.has(word);
-  $('#sheetBody').innerHTML = `<h3 class="${rcls(rr)}">${ico(type)}${esc(word)}${sayBtn(w.textContent.replace(/^[^\p{L}]+|[^\p{L}]+$/gu,''))}</h3>
+  if(rr) $('#sheet .tip').dataset.r = rr.name.toLowerCase();
+  $('#sheetBody').innerHTML = `<h3 class="${rcls(rr)}">${ico(type)}<span class="wn">${esc(word)}</span>${sayBtn(w.textContent.replace(/^[^\p{L}]+|[^\p{L}]+$/gu,''))}</h3>
     <div class="ty"><span>${esc(type||'Word')}</span>${rr?`<b class="${rcls(rr)}">${rr.name}</b>`:''}</div>
     <div class="wrank">${!rr?'<span title="Open the page through the local server to see how common this word is">Rank unknown</span>':rr.rank?`Rank #${rr.rank.toLocaleString('en-US')} most used`:'Not in the top 200,000'}</div>
     <div class="sec quick">${esc(quick||'—')}</div>
@@ -1947,7 +1989,7 @@ async function verbSummary(word, lemmas){
     if(L.lemma!==word) wiktionary(L.lemma).then(d=>{ const m = shortGloss(d[0]&&d[0].defs), e = $('#lmean'+k);
       if(m && e) e.textContent = ' · '+m }).catch(()=>{});
     const rows = L.lemma===word ? [{tense:'Infinitive', hint:'the to … form'}] : hits.length ? hitsText(hits,c) : descPlain(L.desc);
-    el.innerHTML = rows.map(x=>`<div class="st"><span class="k">Tense</span><span><span class="tname${x.hint?'':' plain'}"${x.hint?` title="${esc(x.hint)}"`:''}>${esc(x.tense)}</span></span><span></span></div>`
+    el.innerHTML = rows.map(x=>`<div class="st"><span class="k">Tense</span><span class="tcell"><span class="tname">${esc(x.tense)}</span>${x.hint?`<span class="qm" role="button" tabindex="0" aria-label="What does this tense mean?" onclick="event.stopPropagation();this.classList.toggle('on');this.nextElementSibling.toggleAttribute('hidden')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">?</span><span class="thint" hidden>${esc(x.hint)}</span>`:''}</span><span></span></div>`
       + (x.who?`<div class="st"><span class="k">Who</span><span class="who">${x.who}</span><span></span></div>`:'')).join('');
     if(!c) $('#vbtn'+k).hidden = true;
   }
@@ -1999,6 +2041,8 @@ function addPending(){
   const b = $('#addWord'); b.textContent = '✓ In inventory · Show'; b.classList.add('ghost');
   checkProgress();
 }
+// tapping anywhere else closes an open tense popup
+document.addEventListener('click', e=>{ if(!e.target.closest('.thint')) document.querySelectorAll('.qm.on').forEach(q=>{ q.classList.remove('on'); q.nextElementSibling.hidden = true }) });
 function closeSheet(){ $('#sheet').classList.remove('open','tall'); document.querySelectorAll('.w.sel').forEach(x=>x.classList.remove('sel')) }
 
 /* ---------- Word bag ---------- */
