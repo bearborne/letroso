@@ -22,6 +22,7 @@
   .wrap{max-width:680px;margin:0 auto;padding:20px 14px 140px}
   h1,h2,h3,.cz{font-family:Cinzel,serif;color:var(--gold-hi);letter-spacing:.03em;text-shadow:0 1px 0 #000,0 0 18px var(--nowbg)}
   h1{font-size:30px;margin:0}
+  h1.brand svg{height:1.15em;width:1.15em;vertical-align:-.11em;margin-right:1px;filter:drop-shadow(0 1px 0 #000)}
   h2{font-size:22px;margin:0}
   .lbl{font:700 11px Cinzel,serif;letter-spacing:.16em;color:var(--gold)}
   .muted{color:var(--soft);font-size:14px}
@@ -846,7 +847,7 @@ function home(){
   const saved = store.songs(), s = stats();
   $('#app').innerHTML = `
     <div class="row top" style="justify-content:space-between;margin:6px 0 16px">
-      <h1>Letroso</h1>
+      <h1 class="brand"><svg role="img" aria-label="L" viewBox="0 0 64 64"><path d="M4 24h56M4 34h56M4 44h56" stroke="currentColor" stroke-width="3.5"/><path d="M13 6h26v7h-7v37h17v-10h7v18H13v-8h7V13h-7z" fill="currentColor"/><path d="M40 52C46 40 22 34 34 14" stroke="#6f9a4a" stroke-width="3.5" fill="none" stroke-linecap="round"/><ellipse cx="41" cy="38" rx="6" ry="3.2" transform="rotate(-35 41 38)" fill="#8cbf5a"/><ellipse cx="29" cy="24" rx="6" ry="3.2" transform="rotate(35 29 24)" fill="#8cbf5a"/></svg>etroso</h1>
       <div class="row menus">
         <button class="ghost ${showThemes?'on':''}" onclick="showThemes=!showThemes;showSave=false;home()">Theme</button>
         <button class="ghost ${showSave?'on':''}" onclick="showSave=!showSave;showThemes=false;home()">Save</button>
